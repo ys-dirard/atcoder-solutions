@@ -30,10 +30,12 @@ kp doctor                           # コンパイラ、クリップボード、
 | 環境 | 必要なもの | クリップボード |
 |---|---|---|
 | WSL（Ubuntu） | `sudo apt install g++ python3` | `clip.exe`（Windows 側に入る） |
-| macOS | `brew install gcc`（Mac の `g++` は clang なので GCC を別に入れる） | `pbcopy` |
+| macOS | `xcode-select --install`（`brew install gcc` で GCC が入ればそれを使う。入らなくても clang で動く） | `pbcopy` |
 | Linux | `g++`、`python3` | `wl-copy` か `xclip` |
 
 AC Library は使いません（自分で実装する方針）。
+
+コンパイラは AtCoder のジャッジと同じ GCC を優先します（Homebrew の `g++-16` なども自動で見つけます）。GCC がない Mac などでは clang を使い、clang にない `bits/stdc++.h` はライブラリの `compat/` で補います。そのときは言語の版が C++20 になり、ごくまれに手元とジャッジで結果が違うことがあります。`kp doctor` でどちらを使っているかが分かります。
 
 ## clip.exe が動かないとき（WSL）
 

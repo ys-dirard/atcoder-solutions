@@ -69,10 +69,28 @@ def is_wsl() -> bool:
     return "microsoft" in platform.release().lower()
 
 
-def find_cxx() -> str:
-    """GCC を探す。Mac の g++ は clang で bits/stdc++.h が使えないので、g++-15 などを優先する。"""
-    if os.environ.get("KP_CXX"):
-        return os.environ["KP_CXX"]
+_CXX: dict = {}
+
+
+def _version_text(path: str) -> str:
+    try:
+        return subprocess.run([path, "--version"], capture_output=True, text=True).stdout
+    except OSError:
+        return ""
+
+
+def find_cxx() -> tuple:
+    """C++ コンパイラを探して (パス, "gcc" か "clang") を返す。
+
+    AtCoder のジャッジと同じ GCC を優先する。Mac の g++ は中身が clang なので、Homebrew などの g++-16 を先に探す。
+    GCC がなければ clang を使う（bits/stdc++.h はライブラリの compat/ で補う）。
+    """
+    if "cxx" in _CXX:
+        return _CXX["cxx"]
+    env = os.environ.get("KP_CXX")
+    if env:
+        _CXX["cxx"] = (env, "gcc" if "Free Software Foundation" in _version_text(env) else "clang")
+        return _CXX["cxx"]
     # PATH にある g++-数字（Homebrew の g++-16 など）を新しい順に試し、最後に g++ を試す
     versioned = set()
     for d in os.environ.get("PATH", "").split(os.pathsep):
@@ -84,13 +102,32 @@ def find_cxx() -> str:
             pass
     for c in sorted(versioned, key=lambda n: -int(n.split("-")[1])) + ["g++"]:
         path = shutil.which(c)
-        if not path:
-            continue
-        out = subprocess.run([path, "--version"], capture_output=True, text=True).stdout
-        if "Free Software Foundation" in out:
-            return path
-    die("GCC が見つかりません。Ubuntu/WSL は sudo apt install g++、Mac は brew install gcc を実行してください。")
-    return ""
+        if path and "Free Software Foundation" in _version_text(path):
+            _CXX["cxx"] = (path, "gcc")
+            return _CXX["cxx"]
+    for c in ["clang++", "c++", "g++"]:
+        path = shutil.which(c)
+        if path and "clang" in _version_text(path).lower():
+            _CXX["cxx"] = (path, "clang")
+            return _CXX["cxx"]
+    die("C++ のコンパイラが見つかりません。Ubuntu/WSL は sudo apt install g++、Mac は xcode-select --install を実行してください。")
+    return ("", "")
+
+
+def cxx_base() -> list:
+    """コンパイルの先頭部分（コンパイラと言語の版。clang なら bits/stdc++.h の代わりのフォルダも）。"""
+    path, kind = find_cxx()
+    if kind == "gcc":
+        return [path, f"-std={CONFIG['cxx_std']}"]
+    if "std" not in _CXX:
+        # 古い clang では c++20 が通らないことがあるので、通る中で一番新しいものを選ぶ
+        _CXX["std"] = "c++17"
+        for std in ["gnu++20", "gnu++2a", "gnu++17"]:
+            r = subprocess.run([path, f"-std={std}", "-fsyntax-only", "-x", "c++", "-"], input="int main(){}\n", capture_output=True, text=True)
+            if r.returncode == 0:
+                _CXX["std"] = std
+                break
+    return [path, f"-std={_CXX['std']}", "-I", str(LIB_ROOT / "compat")]
 
 
 def osc52_copy(text: str) -> bool:
@@ -249,7 +286,7 @@ def cmd_new(args) -> None:
 def compile_file(src: Path, local: bool = True) -> Path:
     BUILD.mkdir(exist_ok=True)
     exe = BUILD / src.stem
-    cmd = [find_cxx(), f"-std={CONFIG['cxx_std']}", "-O2", "-Wall", "-Wextra", "-I", str(LIB_DIR), "-o", str(exe), str(src)]
+    cmd = cxx_base() + ["-O2", "-Wall", "-Wextra", "-I", str(LIB_DIR), "-o", str(exe), str(src)]
     if local:
         cmd.insert(1, "-DLOCAL")
     t0 = time.time()
@@ -409,7 +446,7 @@ def library_publish_problems(used: list[str]) -> list[str]:
 
 def check_bundled_compiles(code: str) -> None:
     """展開したコードだけで（ライブラリのフォルダなしで）コンパイルできるかを確かめる。"""
-    r = subprocess.run([find_cxx(), f"-std={CONFIG['cxx_std']}", "-fsyntax-only", "-x", "c++", "-"],
+    r = subprocess.run(cxx_base() + ["-fsyntax-only", "-x", "c++", "-"],
                        input=code, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stderr)
@@ -521,9 +558,15 @@ def cmd_open(args) -> None:
 def cmd_doctor(args) -> None:
     print(BOLD("kp の環境"))
     print(f"  OS: {'WSL' if is_wsl() else sys.platform}")
-    cxx = find_cxx()
-    ver = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
-    print(f"  コンパイラ: {cxx}（{ver}）")
+    cxx, kind = find_cxx()
+    ver = (_version_text(cxx).splitlines() or [""])[0]
+    std = cxx_base()[1].replace("-std=", "")
+    print(f"  コンパイラ: {cxx}（{ver}）、{std}")
+    if kind == "clang":
+        print(YELLOW("    GCC が見つからないので clang を使っています（bits/stdc++.h はライブラリの compat/ で補います）。"))
+        print(YELLOW("    AtCoder のジャッジは GCC なので、ごくまれに手元と結果が違うことがあります。"))
+        if not (LIB_ROOT / "compat" / "bits" / "stdc++.h").exists():
+            print(RED("    ライブラリに compat/bits/stdc++.h がありません。kyopro-library を git pull してください。"))
     tool = "clip.exe" if is_wsl() else ("pbcopy" if sys.platform == "darwin" else next((c for c in ["wl-copy", "xclip", "xsel"] if shutil.which(c)), "なし"))
     print(f"  クリップボード: {tool}")
     print(f"  ライブラリ: {LIB_ROOT} {'あり' if LIB_DIR.exists() else RED('見つかりません')}")
