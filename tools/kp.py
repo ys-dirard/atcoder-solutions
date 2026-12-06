@@ -50,6 +50,15 @@ BOLD = lambda s: _c("1", s)
 DIM = lambda s: _c("2", s)
 
 
+def inside(path: Path, parent: Path) -> bool:
+    """path が parent の中にあるか（Python 3.9 の Path.is_relative_to の代わり。3.7 でも動くように）"""
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
 def die(msg: str) -> None:
     print(RED(msg), file=sys.stderr)
     sys.exit(1)
@@ -265,7 +274,7 @@ def cmd_test(args) -> None:
     task_id = src.stem
     tdir = TESTS / task_id
     ins = sorted(tdir.glob("in*.txt"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)) if tdir.exists() else []
-    print(BOLD(f"{src.relative_to(ROOT) if src.is_relative_to(ROOT) else src}"))
+    print(BOLD(f"{src.relative_to(ROOT) if inside(src, ROOT) else src}"))
     exe = compile_file(src)
     if not ins:
         print(YELLOW(f"サンプルがありません。tests/{task_id}/in1.txt と out1.txt を置くか、kp new で取ってきてください。"))
@@ -338,8 +347,8 @@ def bundle(src: Path) -> tuple[str, list[str]]:
                 if target in seen:
                     continue
                 seen.add(target)
-                rel = target.relative_to(LIB_ROOT).as_posix() if target.is_relative_to(LIB_ROOT) else target.name
-                if target.is_relative_to(LIB_DIR):
+                rel = target.relative_to(LIB_ROOT).as_posix() if inside(target, LIB_ROOT) else target.name
+                if inside(target, LIB_DIR):
                     used.append(rel)
                 out.append(f"// ---- {rel} ----")
                 out.extend(expand(target, True))
