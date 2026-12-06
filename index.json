@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T11:31:32",
+ "generated": "2026-12-06T11:35:01",
  "solutions_url": "https://github.com/ys-dirard/atcoder-solutions",
  "library_url": "https://github.com/ys-dirard/kyopro-library",
  "tags": {
@@ -875,7 +875,7 @@
    ],
    "author": "ai-assisted",
    "deps": [],
-   "code": "// @title argsort：値の順に並べた添字\n// @tags ソート\n// @usage vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）\n// @usage vector<int> idx = argsort(A, greater<>());    // 大きい順\n// @usage vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で\n// @complexity O(N log N)\n// @verified abc323_b abc448_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n// 添字 0, 1, ..., n-1 を、cmp(i, j) が true なら i を前に置く順に並べる。\n// 同じ順位どうしは添字の小さい順（stable_sort を使う）。\ntemplate <class Compare>\nstd::vector<int> argsort(int n, Compare cmp) {\n    std::vector<int> idx(n);\n    std::iota(idx.begin(), idx.end(), 0);\n    std::stable_sort(idx.begin(), idx.end(), cmp);\n    return idx;\n}\n\n// 配列 a の値の順に並べた添字。比較は値どうしの less（既定）か、渡した比較関数。\ntemplate <class T, class Less = std::less<>>\nstd::vector<int> argsort(const std::vector<T>& a, Less less = Less()) {\n    return argsort((int)a.size(), [&](int i, int j) { return less(a[i], a[j]); });\n}\n// c2\n",
+   "code": "// @title argsort：値の順に並べた添字\n// @tags ソート\n// @usage vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）\n// @usage vector<int> idx = argsort(A, greater<>());    // 大きい順\n// @usage vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で\n// @complexity O(N log N)\n// @verified abc323_b abc448_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n// 添字 0, 1, ..., n-1 を、cmp(i, j) が true なら i を前に置く順に並べる。\n// 同じ順位どうしは添字の小さい順（stable_sort を使う）。\ntemplate <class Compare>\nstd::vector<int> argsort(int n, Compare cmp) {\n    std::vector<int> idx(n);\n    std::iota(idx.begin(), idx.end(), 0);\n    std::stable_sort(idx.begin(), idx.end(), cmp);\n    return idx;\n}\n\n// 配列 a の値の順に並べた添字。比較は値どうしの less（既定）か、渡した比較関数。\ntemplate <class T, class Less = std::less<>>\nstd::vector<int> argsort(const std::vector<T>& a, Less less = Less()) {\n    return argsort((int)a.size(), [&](int i, int j) { return less(a[i], a[j]); });\n}\n",
    "github": "https://github.com/ys-dirard/kyopro-library/blob/main/lib/util/argsort.hpp"
   },
   {

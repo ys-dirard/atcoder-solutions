@@ -75,11 +75,28 @@ def find_cxx() -> str:
     return ""
 
 
+def osc52_copy(text: str) -> bool:
+    """端末の機能（OSC 52）でクリップボードに書く。Windows Terminal などが対応している。"""
+    import base64  # noqa: PLC0415
+    try:
+        with open("/dev/tty", "w") as tty:
+            tty.write("\033]52;c;" + base64.b64encode(text.encode("utf-8")).decode() + "\a")
+        return True
+    except OSError:
+        return False
+
+
 def copy_to_clipboard(text: str) -> str:
     if is_wsl():
         # clip.exe は UTF-16LE（BOM 付き）で渡すと日本語が化けない
-        subprocess.run(["clip.exe"], input=("﻿" + text).encode("utf-16le"), check=True)
-        return "clip.exe"
+        try:
+            subprocess.run(["clip.exe"], input=("\ufeff" + text).encode("utf-16le"), check=True)
+            return "clip.exe"
+        except OSError:
+            print(YELLOW("clip.exe を起動できませんでした（WSL から Windows のプログラムを動かす設定が切れています。README の「clip.exe が動かないとき」を参照）。"))
+            if osc52_copy(text):
+                return "端末の OSC 52（Windows Terminal なら貼り付けられます）"
+            die("クリップボードにコピーできませんでした。.build/bundled/ のファイルを開いてコピーしてください。")
     if sys.platform == "darwin":
         subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True, env={**os.environ, "LANG": "en_US.UTF-8"})
         return "pbcopy"
@@ -94,7 +111,11 @@ def copy_to_clipboard(text: str) -> str:
 def open_in_browser(path: Path) -> None:
     if is_wsl():
         win = subprocess.run(["wslpath", "-w", str(path)], capture_output=True, text=True).stdout.strip()
-        subprocess.run(["explorer.exe", win])
+        try:
+            subprocess.run(["explorer.exe", win])
+        except OSError:
+            print(YELLOW("explorer.exe を起動できませんでした。Windows のブラウザで次のファイルを開いてください:"))
+            print("  " + win)
     elif sys.platform == "darwin":
         subprocess.run(["open", str(path)])
     else:
@@ -197,10 +218,13 @@ def cmd_new(args) -> None:
         if re.fullmatch(r"(abc|arc|agc|ahc)\d+", contest):
             title = f"{contest.upper()} {title}"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(template.format(problem_url=url, title=title, date=today), encoding="utf-8")
+        path.write_text(template.replace("{problem_url}", url).replace("{title}", title).replace("{date}", today), encoding="utf-8")
         print(GREEN(f"作成 {path.relative_to(ROOT)}") + f"  {title}  サンプル {len(samples)} 個")
     if len(targets) == 1 and shutil.which("code"):
-        subprocess.run(["code", str(solution_path(targets[0][1]))])
+        try:  # VS Code で開く（開けなくても困らないので、失敗は黙って無視する）
+            subprocess.run(["code", str(solution_path(targets[0][1]))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
 
 # ───────── コンパイルとテスト ─────────

@@ -35,6 +35,17 @@ kp doctor                           # コンパイラ、クリップボード、
 
 AC Library は使いません（自分で実装する方針）。
 
+## clip.exe が動かないとき（WSL）
+
+`/etc/wsl.conf` で `systemd=true` にしていると、WSL から Windows のプログラム（`clip.exe`、`explorer.exe` など）を起動する設定が systemd に消されることがあります（`kp copy` で `Exec format error` が出る）。WSL のターミナルで次を 1 回だけ実行すると直ります。
+
+```sh
+echo ':WSLInterop:M::MZ::/init:PF' | sudo tee /usr/lib/binfmt.d/WSLInterop.conf
+sudo systemctl restart systemd-binfmt
+```
+
+直すまでの間も、`kp copy` は端末の機能（OSC 52）でコピーを試みます（Windows Terminal なら貼り付けられます）。それもできないときは、`.build/bundled/` に書き出したファイルを開いてコピーしてください。
+
 ## コンテスト中の流れ
 
 ```sh
