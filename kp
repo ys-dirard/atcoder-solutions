@@ -1,3 +1,15 @@
 #!/usr/bin/env bash
-# kp コマンドの入口。tools/kp.py に渡すだけ。
-exec python3 "$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || realpath "$0")")" && pwd)/tools/kp.py" "$@"
+# kp コマンドの入口。動く Python 3.9 以上を探して tools/kp.py に渡す。
+# （pyenv や conda の古い python3 が先に見つかっても、動かないものは飛ばす）
+self="$0"
+real="$(readlink -f "$self" 2>/dev/null || realpath "$self" 2>/dev/null || echo "$self")"
+here="$(cd "$(dirname "$real")" && pwd)"
+for py in "${KP_PYTHON:-}" /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 python3; do
+    [ -n "$py" ] || continue
+    command -v "$py" >/dev/null 2>&1 || continue
+    if "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+        exec "$py" "$here/tools/kp.py" "$@"
+    fi
+done
+echo "kp: 動く Python 3.9 以上が見つかりません（Mac は brew install python、Ubuntu は sudo apt install python3）。KP_PYTHON=/path/to/python3 で指定もできます。" >&2
+exit 1
