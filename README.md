@@ -113,6 +113,7 @@ kp open                    # 閲覧ページ（検索、色とタグで絞り込
 - タグは `tags.txt` で管理します。別名を足しておくと、その言葉でも検索で見つかります
 - 使ったライブラリは `#include "..."` から自動で拾うので、書く必要はありません
 - `tests/`（サンプル）と `.build/` は git に入れません
+- `bundled/` には、ライブラリを展開した提出用のコードを残します。`kp copy` が提出したものを保存し、まだない問題の分は `kp index` がその時点のライブラリで作ります（`kp index --rebundle` で全部作り直し）。閲覧ページでは「展開済みのコード」として折りたたんで出すだけで、`kp find`・閲覧ページ・VS Code の検索には含めません
 
 ## ファイル
 
@@ -125,5 +126,6 @@ tools/indexer.py                    索引づくり
 tools/viewer_template.html          閲覧ページのひな形
 tools/make_tag_stats.py             ABC のタグの出現数（分析タブ用）を作る
 data/abc_tag_stats.json             その結果
+bundled/<コンテスト>/<問題ID>.cpp   ライブラリを展開した提出用のコード（念のための記録）
 index.json / INDEX.md / docs/       kp index が作るもの
 ```

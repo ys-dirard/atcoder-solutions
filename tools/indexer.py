@@ -87,6 +87,8 @@ def parse_solution(path: Path) -> dict:
         if (LIB_DIR / inc).exists():
             libs.append(inc)
     rel = path.relative_to(ROOT).as_posix()
+    bpath = ROOT / "bundled" / path.relative_to(ROOT / "problems")
+    brel = bpath.relative_to(ROOT).as_posix()
     return {
         "id": task_id,
         "contest": contest,
@@ -103,6 +105,9 @@ def parse_solution(path: Path) -> dict:
         "path": rel,
         "github": f"{CONFIG['solutions_url']}/blob/main/{rel}",
         "code": "\n".join(code_lines).strip("\n") + "\n",
+        # 提出用に展開したもの。閲覧ページでは折りたたんで出すだけで、検索には使わない
+        "bundled": bpath.read_text(encoding="utf-8") if bpath.exists() else "",
+        "bundled_github": f"{CONFIG['solutions_url']}/blob/main/{brel}" if bpath.exists() else "",
     }
 
 

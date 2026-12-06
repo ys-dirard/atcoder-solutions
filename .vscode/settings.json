@@ -12,5 +12,5 @@
   "C_Cpp.default.cppStandard": "gnu++23",
   "C_Cpp.default.includePath": ["${workspaceFolder}/../kyopro-library/lib"],
   "C_Cpp.default.defines": ["LOCAL"],
-  "search.exclude": { ".build": true, "docs": true, "index.json": true }
+  "search.exclude": { ".build": true, "docs": true, "index.json": true, "bundled": true }
 }

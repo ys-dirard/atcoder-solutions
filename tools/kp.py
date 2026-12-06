@@ -12,7 +12,7 @@ WSL（Ubuntu）、macOS、Linux で動きます。
   kp bundle [ファイル]      展開した結果を表示するだけ
   kp find 単語 ...          解いた問題を探す（-c でコードの中も探す）
   kp similar 問題ID         タグが近い問題を出す
-  kp index                 索引（index.json、INDEX.md、docs/index.html）を作り直す
+  kp index                 索引（index.json、INDEX.md、docs/index.html）と、まだない展開済みのコード（bundled/）を作る
   kp open                  閲覧ページ（docs/index.html）をブラウザで開く
   kp doctor                コンパイラ、クリップボード、ライブラリの状態を確かめる
 """
@@ -459,6 +459,32 @@ def cmd_bundle(args) -> None:
     sys.stdout.write(code)
 
 
+def bundled_path(src: Path) -> Path:
+    """展開済みのコードを解答集に残す場所。problems/abc361/abc361_c.cpp → bundled/abc361/abc361_c.cpp"""
+    probs = ROOT / "problems"
+    if inside(src, probs):
+        return ROOT / "bundled" / src.relative_to(probs)
+    return ROOT / "bundled" / "other" / src.name
+
+
+def ensure_bundled(rebundle: bool = False) -> int:
+    """展開済みのコードがまだない解答について、今のライブラリで展開して bundled/ に置く。"""
+    made = 0
+    for src in sorted((ROOT / "problems").rglob("*.cpp")):
+        out = bundled_path(src)
+        if out.exists() and not rebundle:
+            continue  # kp copy で提出したときのものは上書きしない
+        try:
+            code, _ = bundle(src)
+        except SystemExit:
+            print(YELLOW(f"{src.relative_to(ROOT)} は展開できなかったので飛ばしました"))
+            continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(code, encoding="utf-8")
+        made += 1
+    return made
+
+
 def cmd_copy(args) -> None:
     src = resolve_file(args.file)
     code, used = bundle(src)
@@ -473,13 +499,13 @@ def cmd_copy(args) -> None:
                 die("コピーを止めました。自分で書いたコードだけの変更で問題がないと確かめたときは --force を付けてください。")
             print(YELLOW("--force が付いているので続けます。"))
     check_bundled_compiles(code)
-    out = BUILD / "bundled" / src.name
+    out = bundled_path(src)  # 提出したものを解答集にも残す（閲覧ページでは折りたたんで表示、検索の対象外）
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(code, encoding="utf-8")
     tool = copy_to_clipboard(code)
     print(GREEN(BOLD(f"クリップボードにコピーしました（{tool}、{code.count(chr(10))} 行）")))
     print(f"  ライブラリ: {', '.join(used) if used else 'なし'}")
-    print(DIM(f"  同じ内容: {out.relative_to(ROOT)}"))
+    print(DIM(f"  解答集にも保存: {out.relative_to(ROOT)}"))
     print("  AtCoder の提出欄に貼り付けてください。")
 
 
@@ -545,6 +571,9 @@ def cmd_similar(args) -> None:
 
 
 def cmd_index(args) -> None:
+    made = ensure_bundled(rebundle=args.rebundle)
+    if made:
+        print(f"展開済みのコードを {made} 問ぶん bundled/ に作りました")
     load_indexer().build(fetch_difficulty=args.fetch_difficulty, quiet=False)
 
 
@@ -608,6 +637,7 @@ def main() -> None:
     p.set_defaults(func=cmd_similar)
     p = sub.add_parser("index", help="索引と閲覧ページを作り直す")
     p.add_argument("--fetch-difficulty", action="store_true", help="AtCoder Problems から難易度を取ってきて空欄を埋める")
+    p.add_argument("--rebundle", action="store_true", help="展開済みのコードを今のライブラリで全部作り直す（提出したものも上書きする）")
     p.set_defaults(func=cmd_index)
     sub.add_parser("open", help="閲覧ページをブラウザで開く").set_defaults(func=cmd_open)
     sub.add_parser("doctor", help="環境を確かめる").set_defaults(func=cmd_doctor)

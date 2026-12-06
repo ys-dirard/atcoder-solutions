@@ -81,6 +81,8 @@ pre.code { margin: 6px 0 0; background: var(--code-bg); border: 1px solid var(--
 pre.code .l { display: block; padding: 0 12px 0 0; white-space: pre; }
 pre.code .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3em; padding-right: 10px; text-align: right; color: var(--com); user-select: none; }
 .k { color: var(--kw); } .s { color: var(--str); } .c { color: var(--com); font-style: italic; } .nu { color: var(--num); } .p { color: var(--pre); } .ty { color: var(--type); }
+details.bundled { border-top: 1px dashed var(--line); padding-top: 8px; }
+details.bundled summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .sim { display: flex; flex-direction: column; gap: 4px; }
 .sim button { border: 0; background: none; text-align: left; cursor: pointer; padding: 2px 0; display: flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--text); }
 .sim button:hover { color: var(--accent); }
@@ -410,7 +412,15 @@ function renderDetail(open) {
     ${e.idea.length ? `<div class="section"><h3>要点</h3><ul class="idea-list">${e.idea.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${e.libs.length ? `<div class="section"><h3>使ったライブラリ</h3>${e.libs.map((l) => `<button class="chip" data-lib="${esc(l)}">${esc(l)}</button>`).join(" ")}</div>` : ""}
     ${sims.length ? `<div class="section"><h3>似た問題（タグが近い順）</h3><div class="sim">${sims.map(([s, x]) => `<button data-id="${esc(x.id)}">${dot(x.difficulty)}<span>${esc(x.title)}</span><span class="score">${s.toFixed(2)}</span></button>`).join("")}</div></div>` : ""}
-    <div class="section"><h3>コード</h3><pre class="code">${hl(e.code.replace(/\n$/, ""))}</pre></div>`;
+    <div class="section"><h3>コード</h3><pre class="code">${hl(e.code.replace(/\n$/, ""))}</pre></div>
+    ${e.bundled ? `<details class="section bundled" id="bundled"><summary>展開済みのコード（提出したもの。ライブラリを埋め込んだ版、検索の対象外）</summary>
+      <div class="btns"><button class="btn" id="copybundled">展開済みのコードをコピー</button><a class="btn" href="${esc(e.bundled_github)}" target="_blank" rel="noopener">GitHub</a></div>
+      <pre class="code" id="bundledcode"></pre></details>` : ""}`;
+  const bd = box.querySelector("#bundled");
+  if (bd) {
+    bd.addEventListener("toggle", () => { const pre = box.querySelector("#bundledcode"); if (bd.open && !pre.dataset.done) { pre.innerHTML = hl(e.bundled.replace(/\n$/, "")); pre.dataset.done = "1"; } });
+    box.querySelector("#copybundled").onclick = () => copy(e.bundled, "展開済みのコードをコピーしました");
+  }
   box.querySelector("#back").onclick = () => box.classList.remove("open");
   box.querySelector("#copycode").onclick = () => copy(e.code, "コードをコピーしました");
   const cu = box.querySelector("#copyurl");
