@@ -8,7 +8,8 @@
 ソート: sort, 並べ替え, 整列, 比較関数
 配列: vector, 数列, リスト
 2 次元配列: グリッド, grid, 盤面, マス目
-連続: 連続, ランレングス, streak
+連続: 連続, ランレングス, ランレングス圧縮, streak
+辞書順: lexicographic, 辞書式順序
 区間: 区間, 範囲, ウィンドウ, 窓
 確率: probability, 確率
 貪欲: greedy, 貪欲法, 欲張り
@@ -24,6 +25,8 @@ bit 全探索: bit, ビット全探索, 部分集合, 2 進数
 二分探索: binary search, lower_bound, upper_bound, 二分法, めぐる式
 尺取り法: two pointers, しゃくとり, 2 ポインタ
 半分全列挙: meet in the middle
+分割統治: divide and conquer
+ダブリング: doubling, binary lifting
 BFS: 幅優先探索, breadth first
 DFS: 深さ優先探索, depth first
 
@@ -40,6 +43,7 @@ deque: 両端キュー
 Union-Find: union find, dsu, 素集合
 セグメント木: segment tree, セグ木, segtree
 BIT: fenwick, binary indexed tree
+座標圧縮: coordinate compression, 圧縮
 
 # 数学
 整数: 整数, 割り算, 余り
@@ -51,7 +55,13 @@ mod: modint, 998244353, 1000000007
 組み合わせ: nCr, 二項係数, combination
 期待値: expectation, 期待値
 幾何: geometry, 座標, 距離
-偶奇: parity, 偶数, 奇数
+偶奇: parity, 偶数, 奇数, 不変量
+XOR: xor, 排他的論理和
+包除原理: inclusion-exclusion, 包除
+畳み込み: convolution, FFT, NTT, 形式的冪級数
+転倒数: inversion, 反転数
+線形代数: 行列, 掃き出し法, gaussian elimination
+ゲーム: grundy, 必勝法, nim, Grundy数
 
 # グラフ
 グラフ: graph, 隣接リスト
@@ -60,10 +70,23 @@ mod: modint, 998244353, 1000000007
 ダイクストラ: dijkstra
 トポロジカルソート: topological sort, DAG
 最小全域木: mst, クラスカル, kruskal
+二部グラフ: bipartite, 2 部グラフ
+マッチング: matching, 二部マッチング
+フロー: 最大流, 最小カット, 最小費用流, max flow, min cut
 
 # DP
-DP: 動的計画法, dynamic programming
+DP: 動的計画法, dynamic programming, LIS, メモ化
 ナップサック: knapsack
 区間 DP: interval dp
 bit DP: bitdp, 集合 dp
 桁 DP: digit dp
+木 DP: tree dp, 全方位木 DP, rerooting
+
+# 文字列
+ハッシュ: rolling hash, ローリングハッシュ
+文字列アルゴリズム: Z algorithm, suffix array, manacher, trie, KMP
+
+# 考え方
+逆から考える: 逆順, 後ろから, reverse thinking
+寄与: 主客転倒, contribution, 寄与を考える
+周期: サイクル, 周期性, ループ検出

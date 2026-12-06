@@ -120,6 +120,12 @@ def load_library() -> list:
     return items
 
 
+def load_abc_stats():
+    """ABC のタグの出現数（tools/make_tag_stats.py で作る）。なければ分析タブの一部を出さない。"""
+    p = ROOT / "data" / "abc_tag_stats.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
 # ───────── 難易度を AtCoder Problems から取る ─────────
 def fetch_difficulties(problems: list) -> int:
     url = "https://kenkoooo.com/atcoder/resources/problem-models.json"
@@ -272,6 +278,7 @@ def build(fetch_difficulty: bool = False, quiet: bool = False) -> dict:
         "tags": tags,
         "problems": problems,
         "library": load_library(),
+        "abc_stats": load_abc_stats(),
     }
     (ROOT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
     write_markdown(index)
