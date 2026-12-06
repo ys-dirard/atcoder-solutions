@@ -6,6 +6,7 @@ WSL（Ubuntu）、macOS、Linux で動きます。
   kp new abc400            コンテストの全問題のファイルとサンプルを作る
   kp new abc400 a c        A 問題と C 問題だけ
   kp new <問題の URL>       URL の問題だけ
+  kp sandbox [問題]         試し書き用の sandbox/main.cpp を用意する（問題を渡すとサンプルも取る。解答集には残らない）
   kp test [ファイル]        コンパイルしてサンプルで確かめる（省略時は最後に保存したファイル）
   kp run [ファイル]         コンパイルして、入力を手で打って動かす
   kp copy [ファイル]        ライブラリを展開してクリップボードにコピーする（提出用）
@@ -38,6 +39,7 @@ LIB_ROOT = (ROOT / CONFIG["library_path"]).resolve()
 LIB_DIR = LIB_ROOT / "lib"
 BUILD = ROOT / ".build"
 TESTS = ROOT / "tests"
+SANDBOX = ROOT / "sandbox"  # 試し書き用。git の管理外で、索引・閲覧ページ・bundled/ にも入らない
 UA = {"User-Agent": "kp (personal AtCoder helper)"}
 
 # 端末の色
@@ -213,10 +215,15 @@ def solution_path(task_id: str) -> Path:
 
 
 def latest_solution() -> Path:
-    files = list((ROOT / "problems").rglob("*.cpp"))
+    files = list((ROOT / "problems").rglob("*.cpp")) + list(SANDBOX.glob("*.cpp"))
     if not files:
-        die("problems/ にファイルがありません。kp new で作ってください。")
+        die("problems/ にファイルがありません。kp new か kp sandbox で作ってください。")
     return max(files, key=lambda p: p.stat().st_mtime)
+
+
+def tests_dir(src: Path) -> Path:
+    """サンプルの置き場所。problems/ の解答は tests/<問題ID>/、sandbox/ のファイルは tests/sandbox/"""
+    return TESTS / "sandbox" if inside(src, SANDBOX) else TESTS / src.stem
 
 
 def resolve_file(arg: str | None) -> Path:
@@ -282,6 +289,46 @@ def cmd_new(args) -> None:
             pass
 
 
+# ───────── kp sandbox ─────────
+def cmd_sandbox(args) -> None:
+    """解答集に残さない試し書き用のファイル sandbox/main.cpp を用意する。問題を渡すとサンプルを tests/sandbox/ に取る。"""
+    src = SANDBOX / "main.cpp"
+    if args.target:
+        m = re.search(r"atcoder\.jp/contests/([^/]+)/tasks/([a-z0-9_]+)", args.target)
+        if m:
+            contest, task_id = m.group(1), m.group(2)
+        elif re.fullmatch(r"[a-z0-9_]+_[a-z0-9]+", args.target.lower()):
+            task_id = args.target.lower()
+            contest = contest_of(task_id)
+        else:
+            die("問題の URL か、abc400_c のような問題 ID を指定してください。")
+        url = f"https://atcoder.jp/contests/{contest}/tasks/{task_id}"
+        try:
+            title, samples = fetch_task(contest, task_id)
+        except Exception as e:  # noqa: BLE001
+            die(f"問題ページを読めませんでした（{e}）。サンプルは tests/sandbox/in1.txt などに貼ってください。")
+        tdir = TESTS / "sandbox"
+        tdir.mkdir(parents=True, exist_ok=True)
+        for old in list(tdir.glob("in*.txt")) + list(tdir.glob("out*.txt")):
+            old.unlink()  # 前の問題のサンプルが混ざらないように消す
+        for k, (si, so) in enumerate(samples, 1):
+            (tdir / f"in{k}.txt").write_text(si, encoding="utf-8")
+            (tdir / f"out{k}.txt").write_text(so, encoding="utf-8")
+        print(GREEN(f"サンプル {len(samples)} 個を tests/sandbox/ に置きました") + f"  {title}")
+        print(DIM(f"  {url}"))
+    if src.exists() and not args.reset:
+        print(DIM("sandbox/main.cpp はそのまま使います（空に戻すときは kp sandbox --reset）"))
+    else:
+        SANDBOX.mkdir(exist_ok=True)
+        src.write_text((ROOT / "templates" / "sandbox.cpp").read_text(encoding="utf-8"), encoding="utf-8")
+        print(GREEN("空に戻しました sandbox/main.cpp" if args.reset else "作成 sandbox/main.cpp"))
+    if shutil.which("code"):
+        try:  # VS Code で開く（開けなくても困らないので、失敗は黙って無視する）
+            subprocess.run(["code", str(src)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
 # ───────── コンパイルとテスト ─────────
 def compile_file(src: Path, local: bool = True) -> Path:
     BUILD.mkdir(exist_ok=True)
@@ -317,13 +364,13 @@ def same_output(got: str, exp: str) -> bool:
 
 def cmd_test(args) -> None:
     src = resolve_file(args.file)
-    task_id = src.stem
-    tdir = TESTS / task_id
+    tdir = tests_dir(src)
     ins = sorted(tdir.glob("in*.txt"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)) if tdir.exists() else []
     print(BOLD(f"{src.relative_to(ROOT) if inside(src, ROOT) else src}"))
     exe = compile_file(src)
     if not ins:
-        print(YELLOW(f"サンプルがありません。tests/{task_id}/in1.txt と out1.txt を置くか、kp new で取ってきてください。"))
+        how = "kp sandbox <問題>" if inside(src, SANDBOX) else "kp new"
+        print(YELLOW(f"サンプルがありません。tests/{tdir.name}/in1.txt と out1.txt を置くか、{how} で取ってきてください。"))
         return
     ok = 0
     for fin in ins:
@@ -499,13 +546,18 @@ def cmd_copy(args) -> None:
                 die("コピーを止めました。自分で書いたコードだけの変更で問題がないと確かめたときは --force を付けてください。")
             print(YELLOW("--force が付いているので続けます。"))
     check_bundled_compiles(code)
-    out = bundled_path(src)  # 提出したものを解答集にも残す（閲覧ページでは折りたたんで表示、検索の対象外）
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(code, encoding="utf-8")
+    out = None
+    if not inside(src, SANDBOX):  # 提出したものを解答集にも残す（閲覧ページでは折りたたんで表示、検索の対象外）
+        out = bundled_path(src)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(code, encoding="utf-8")
     tool = copy_to_clipboard(code)
     print(GREEN(BOLD(f"クリップボードにコピーしました（{tool}、{code.count(chr(10))} 行）")))
     print(f"  ライブラリ: {', '.join(used) if used else 'なし'}")
-    print(DIM(f"  解答集にも保存: {out.relative_to(ROOT)}"))
+    if out:
+        print(DIM(f"  解答集にも保存: {out.relative_to(ROOT)}"))
+    else:
+        print(DIM("  sandbox のファイルなので解答集には保存しません（残したいときは kp new で problems/ に作ってそちらへ）"))
     print("  AtCoder の提出欄に貼り付けてください。")
 
 
@@ -617,6 +669,10 @@ def main() -> None:
     p.add_argument("target", help="コンテスト ID（abc400 など）か問題の URL")
     p.add_argument("letters", nargs="*", help="問題の記号（a b c）。省略するとコンテストの全問題")
     p.set_defaults(func=cmd_new)
+    p = sub.add_parser("sandbox", help="試し書き用の sandbox/main.cpp を用意する（解答集には残らない）")
+    p.add_argument("target", nargs="?", help="問題の URL か問題 ID（abc400_c など）。渡すとサンプルを tests/sandbox/ に取る")
+    p.add_argument("--reset", action="store_true", help="sandbox/main.cpp を空のひな形に戻す")
+    p.set_defaults(func=cmd_sandbox)
     for name, fn, h in [("test", cmd_test, "サンプルで確かめる"), ("run", cmd_run, "手で入力して動かす"),
                         ("bundle", cmd_bundle, "展開した結果を表示する")]:
         p = sub.add_parser(name, help=h)

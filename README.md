@@ -74,6 +74,20 @@ VS Code では、コマンドパレットの「タスクの実行」から同じ
 ]
 ```
 
+## 試し書き（sandbox）
+
+解答集に残さずに、好きな問題を試したり、書き方を確かめたりするためのファイルが `sandbox/main.cpp` です。`sandbox/` は git に入れず、索引・閲覧ページ・`bundled/` にも入りません。
+
+```sh
+kp sandbox                 # sandbox/main.cpp を作る（もうあればそのまま）
+kp sandbox abc400_c        # その問題のサンプルを tests/sandbox/ に取る（URL でもよい。前のサンプルは消える）
+kp test                    # 最後に保存したのが sandbox/main.cpp なら、それを tests/sandbox/ のサンプルで確かめる
+kp copy                    # 提出用にコピー（ライブラリの公開チェックはするが、bundled/ には保存しない）
+kp sandbox --reset         # sandbox/main.cpp を空のひな形に戻す
+```
+
+解いた結果を解答集に残したくなったら、`kp new abc400 c` で `problems/` にファイルを作り、コードを移してください。
+
 ## 似た問題を探す
 
 ```sh
@@ -120,7 +134,7 @@ kp open                    # 閲覧ページ（検索、色とタグで絞り込
 - `@summary` は「何が与えられて、何を答えるか」と制約の大きさを、自分の言葉で書きます。問題文はリンクで読めるので、写さないでください（AtCoder の著作物です）。`@idea` は解き方の要点です
 - タグは `tags.txt` で管理します。別名を足しておくと、その言葉でも検索で見つかります
 - 使ったライブラリは `#include "..."` から自動で拾うので、書く必要はありません
-- `tests/`（サンプル）と `.build/` は git に入れません
+- `tests/`（サンプル）、`.build/`、`sandbox/` は git に入れません
 - `bundled/` には、ライブラリを展開した提出用のコードを残します。`kp copy` が提出したものを保存し、まだない問題の分は `kp index` がその時点のライブラリで作ります（`kp index --rebundle` で全部作り直し）。閲覧ページでは「展開済みのコード」として折りたたんで出すだけで、`kp find`・閲覧ページ・VS Code の検索には含めません
 
 ## ファイル
@@ -128,6 +142,8 @@ kp open                    # 閲覧ページ（検索、色とタグで絞り込
 ```
 problems/<コンテスト>/<問題ID>.cpp   解答
 templates/main.cpp                  kp new が使うひな形
+templates/sandbox.cpp               kp sandbox が使うひな形
+sandbox/main.cpp                    試し書き用（git の管理外。kp sandbox で作る）
 tags.txt                            タグと別名の辞書
 tools/kp.py                         kp 本体（Python の標準ライブラリだけ）
 tools/indexer.py                    索引づくり
