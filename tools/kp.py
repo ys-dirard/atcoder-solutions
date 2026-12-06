@@ -1,0 +1,532 @@
+"""kp：AtCoder の解答を書いて、確かめて、提出用にまとめるための道具。
+
+生成 AI は一切使わない、決まった処理だけのスクリプトです（Python の標準ライブラリだけで動きます）。
+WSL（Ubuntu）、macOS、Linux で動きます。
+
+  kp new abc400            コンテストの全問題のファイルとサンプルを作る
+  kp new abc400 a c        A 問題と C 問題だけ
+  kp new <問題の URL>       URL の問題だけ
+  kp test [ファイル]        コンパイルしてサンプルで確かめる（省略時は最後に保存したファイル）
+  kp run [ファイル]         コンパイルして、入力を手で打って動かす
+  kp copy [ファイル]        ライブラリを展開してクリップボードにコピーする（提出用）
+  kp bundle [ファイル]      展開した結果を表示するだけ
+  kp find 単語 ...          解いた問題を探す（-c でコードの中も探す）
+  kp similar 問題ID         タグが近い問題を出す
+  kp index                 索引（index.json、INDEX.md、docs/index.html）を作り直す
+  kp open                  閲覧ページ（docs/index.html）をブラウザで開く
+  kp doctor                コンパイラ、クリップボード、ライブラリの状態を確かめる
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((ROOT / "kp.json").read_text(encoding="utf-8"))
+LIB_ROOT = (ROOT / CONFIG["library_path"]).resolve()
+LIB_DIR = LIB_ROOT / "lib"
+BUILD = ROOT / ".build"
+TESTS = ROOT / "tests"
+UA = {"User-Agent": "kp (personal AtCoder helper)"}
+
+# 端末の色
+def _c(code: str, s: str) -> str:
+    return f"\033[{code}m{s}\033[0m" if sys.stdout.isatty() else s
+GREEN = lambda s: _c("32", s)
+RED = lambda s: _c("31", s)
+YELLOW = lambda s: _c("33", s)
+BOLD = lambda s: _c("1", s)
+DIM = lambda s: _c("2", s)
+
+
+def die(msg: str) -> None:
+    print(RED(msg), file=sys.stderr)
+    sys.exit(1)
+
+
+# ───────── 環境の違いを吸収する ─────────
+def is_wsl() -> bool:
+    return "microsoft" in platform.release().lower()
+
+
+def find_cxx() -> str:
+    """GCC を探す。Mac の g++ は clang で bits/stdc++.h が使えないので、g++-15 などを優先する。"""
+    if os.environ.get("KP_CXX"):
+        return os.environ["KP_CXX"]
+    for c in ["g++-15", "g++-14", "g++-13", "g++-12", "g++"]:
+        path = shutil.which(c)
+        if not path:
+            continue
+        out = subprocess.run([path, "--version"], capture_output=True, text=True).stdout
+        if "Free Software Foundation" in out:
+            return path
+    die("GCC が見つかりません。Ubuntu/WSL は sudo apt install g++、Mac は brew install gcc を実行してください。")
+    return ""
+
+
+def copy_to_clipboard(text: str) -> str:
+    if is_wsl():
+        # clip.exe は UTF-16LE（BOM 付き）で渡すと日本語が化けない
+        subprocess.run(["clip.exe"], input=("﻿" + text).encode("utf-16le"), check=True)
+        return "clip.exe"
+    if sys.platform == "darwin":
+        subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True, env={**os.environ, "LANG": "en_US.UTF-8"})
+        return "pbcopy"
+    for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+            return cmd[0]
+    die("クリップボードにコピーする方法が見つかりません（wl-copy か xclip を入れてください）。")
+    return ""
+
+
+def open_in_browser(path: Path) -> None:
+    if is_wsl():
+        win = subprocess.run(["wslpath", "-w", str(path)], capture_output=True, text=True).stdout.strip()
+        subprocess.run(["explorer.exe", win])
+    elif sys.platform == "darwin":
+        subprocess.run(["open", str(path)])
+    else:
+        subprocess.run(["xdg-open", str(path)])
+
+
+# ───────── AtCoder のページを読む ─────────
+def http_get(url: str) -> str:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+        return r.read().decode("utf-8")
+
+
+def contest_of(task_id: str) -> str:
+    return task_id.rsplit("_", 1)[0].replace("tessoku_book", "tessoku-book")
+
+
+def fetch_task(contest: str, task_id: str) -> tuple[str, list[tuple[str, str]]]:
+    """問題名とサンプル（入力, 出力）の組を返す。"""
+    page = http_get(f"https://atcoder.jp/contests/{contest}/tasks/{task_id}?lang=ja")
+    title = html.unescape(re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip())
+    title = re.sub(r"\s*-\s*AtCoder.*$", "", title) if " - AtCoder" in title else title
+    m = re.search(r'<span class="lang-ja">(.*?)</span>\s*<span class="lang-en">', page, re.S)
+    body = m.group(1) if m else page
+    ins, outs = {}, {}
+    for kind, k, pre in re.findall(r"<h3>(入力例|出力例)\s*(\d+)</h3>.*?<pre[^>]*>(.*?)</pre>", body, re.S):
+        (ins if kind == "入力例" else outs)[int(k)] = html.unescape(pre).lstrip("\n")
+    samples = [(ins[k], outs[k]) for k in sorted(ins) if k in outs]
+    return title, samples
+
+
+def contest_tasks(contest: str) -> list[str]:
+    page = http_get(f"https://atcoder.jp/contests/{contest}/tasks?lang=ja")
+    ids = re.findall(rf'href="/contests/{re.escape(contest)}/tasks/([a-z0-9_]+)"', page)
+    return list(dict.fromkeys(ids))
+
+
+# ───────── ファイルの場所 ─────────
+def solution_path(task_id: str) -> Path:
+    return ROOT / "problems" / contest_of(task_id) / f"{task_id}.cpp"
+
+
+def latest_solution() -> Path:
+    files = list((ROOT / "problems").rglob("*.cpp"))
+    if not files:
+        die("problems/ にファイルがありません。kp new で作ってください。")
+    return max(files, key=lambda p: p.stat().st_mtime)
+
+
+def resolve_file(arg: str | None) -> Path:
+    if not arg:
+        return latest_solution()
+    p = Path(arg)
+    if p.exists():
+        return p.resolve()
+    if re.fullmatch(r"[a-z0-9_]+_[a-z0-9]+", arg) and solution_path(arg).exists():
+        return solution_path(arg)
+    die(f"ファイルが見つかりません: {arg}")
+    return p
+
+
+# ───────── kp new ─────────
+def cmd_new(args) -> None:
+    targets: list[tuple[str, str]] = []
+    first = args.target
+    m = re.search(r"atcoder\.jp/contests/([^/]+)/tasks/([a-z0-9_]+)", first)
+    if m:
+        targets.append((m.group(1), m.group(2)))
+    else:
+        contest = first.lower()
+        if args.letters:
+            prefix = contest.replace("-", "_")
+            targets = [(contest, f"{prefix}_{x.lower()}") for x in args.letters]
+        else:
+            try:
+                targets = [(contest, t) for t in contest_tasks(contest)]
+            except Exception as e:  # noqa: BLE001
+                die(f"問題の一覧を読めませんでした（{e}）。kp new {contest} a b c のように問題を指定してください。")
+            if not targets:
+                die("問題が見つかりませんでした。コンテストが始まっているか確かめてください。")
+    template = (ROOT / "templates" / "main.cpp").read_text(encoding="utf-8")
+    today = dt.date.today().isoformat()
+    for i, (contest, task_id) in enumerate(targets):
+        if i:
+            time.sleep(1)  # AtCoder に負担をかけないよう間を空ける
+        url = f"https://atcoder.jp/contests/{contest}/tasks/{task_id}"
+        try:
+            title, samples = fetch_task(contest, task_id)
+        except Exception as e:  # noqa: BLE001
+            title, samples = task_id, []
+            print(YELLOW(f"{task_id}: 問題ページを読めませんでした（{e}）。サンプルは tests/{task_id}/in1.txt などに貼ってください。"))
+        tdir = TESTS / task_id
+        tdir.mkdir(parents=True, exist_ok=True)
+        for k, (si, so) in enumerate(samples, 1):
+            (tdir / f"in{k}.txt").write_text(si, encoding="utf-8")
+            (tdir / f"out{k}.txt").write_text(so, encoding="utf-8")
+        path = solution_path(task_id)
+        if path.exists():
+            print(DIM(f"{path.relative_to(ROOT)} はもうあるので作らない（サンプル {len(samples)} 個は更新）"))
+            continue
+        if re.fullmatch(r"(abc|arc|agc|ahc)\d+", contest):
+            title = f"{contest.upper()} {title}"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(template.format(problem_url=url, title=title, date=today), encoding="utf-8")
+        print(GREEN(f"作成 {path.relative_to(ROOT)}") + f"  {title}  サンプル {len(samples)} 個")
+    if len(targets) == 1 and shutil.which("code"):
+        subprocess.run(["code", str(solution_path(targets[0][1]))])
+
+
+# ───────── コンパイルとテスト ─────────
+def compile_file(src: Path, local: bool = True) -> Path:
+    BUILD.mkdir(exist_ok=True)
+    exe = BUILD / src.stem
+    cmd = [find_cxx(), f"-std={CONFIG['cxx_std']}", "-O2", "-Wall", "-Wextra", "-I", str(LIB_DIR), "-o", str(exe), str(src)]
+    if local:
+        cmd.insert(1, "-DLOCAL")
+    t0 = time.time()
+    r = subprocess.run(cmd)
+    if r.returncode != 0:
+        die("コンパイルエラー")
+    print(DIM(f"コンパイル {time.time() - t0:.1f} 秒"))
+    return exe
+
+
+def same_output(got: str, exp: str) -> bool:
+    a, b = got.split(), exp.split()
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if x == y:
+            continue
+        try:
+            fx, fy = float(x), float(y)
+        except ValueError:
+            return False
+        if not (("." in x or "e" in x.lower()) or ("." in y or "e" in y.lower())):
+            return False  # 整数どうしは完全一致
+        if abs(fx - fy) > 1e-6 * max(1.0, abs(fy)):
+            return False
+    return True
+
+
+def cmd_test(args) -> None:
+    src = resolve_file(args.file)
+    task_id = src.stem
+    tdir = TESTS / task_id
+    ins = sorted(tdir.glob("in*.txt"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)) if tdir.exists() else []
+    print(BOLD(f"{src.relative_to(ROOT) if src.is_relative_to(ROOT) else src}"))
+    exe = compile_file(src)
+    if not ins:
+        print(YELLOW(f"サンプルがありません。tests/{task_id}/in1.txt と out1.txt を置くか、kp new で取ってきてください。"))
+        return
+    ok = 0
+    for fin in ins:
+        fout = fin.with_name(fin.name.replace("in", "out", 1))
+        data = fin.read_text(encoding="utf-8")
+        t0 = time.time()
+        try:
+            r = subprocess.run([str(exe)], input=data, capture_output=True, text=True, timeout=CONFIG["time_limit_sec"] * 2)
+        except subprocess.TimeoutExpired:
+            print(RED(f"  {fin.stem}: TLE（{CONFIG['time_limit_sec'] * 2:.0f} 秒を超えた）"))
+            continue
+        ms = (time.time() - t0) * 1000
+        exp = fout.read_text(encoding="utf-8") if fout.exists() else None
+        if r.returncode != 0:
+            print(RED(f"  {fin.stem}: RE（終了コード {r.returncode}）{ms:.0f} ms"))
+            if r.stderr:
+                print(DIM(r.stderr.rstrip()))
+            continue
+        if exp is None:
+            print(YELLOW(f"  {fin.stem}: 出力例なし {ms:.0f} ms"))
+            print(r.stdout.rstrip())
+            continue
+        if same_output(r.stdout, exp):
+            ok += 1
+            print(GREEN(f"  {fin.stem}: AC") + DIM(f"  {ms:.0f} ms"))
+        else:
+            print(RED(f"  {fin.stem}: WA") + DIM(f"  {ms:.0f} ms"))
+            print(DIM("    入力:   ") + data.strip().replace("\n", "\n            ")[:400])
+            print(DIM("    期待:   ") + exp.strip().replace("\n", "\n            ")[:400])
+            print(DIM("    出力:   ") + r.stdout.strip().replace("\n", "\n            ")[:400])
+        if r.stderr:
+            print(DIM("    （標準エラー）" + r.stderr.strip()[:400]))
+    total = len(ins)
+    msg = f"{ok}/{total} 通過"
+    print(GREEN(BOLD(msg)) if ok == total else RED(BOLD(msg)))
+    if ok == total:
+        print(DIM("提出するときは kp copy"))
+
+
+def cmd_run(args) -> None:
+    src = resolve_file(args.file)
+    exe = compile_file(src)
+    print(DIM("入力を打ってください（Ctrl+D で終わり）"))
+    subprocess.run([str(exe)])
+
+
+# ───────── 展開（bundle） ─────────
+META_LINE = re.compile(r"^\s*//\s*@\w+")
+INCLUDE_LOCAL = re.compile(r'^\s*#\s*include\s*"([^"]+)"')
+PRAGMA_ONCE = re.compile(r"^\s*#\s*pragma\s+once")
+
+
+def bundle(src: Path) -> tuple[str, list[str]]:
+    seen: set[Path] = set()
+    used: list[str] = []
+
+    def expand(path: Path, is_lib: bool) -> list[str]:
+        out: list[str] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = INCLUDE_LOCAL.match(line)
+            if m:
+                inc = m.group(1)
+                cand = [path.parent / inc, LIB_DIR / inc]
+                target = next((c.resolve() for c in cand if c.exists()), None)
+                if target is None:
+                    die(f'#include "{inc}" が見つかりません（{path}）。ライブラリの場所 {LIB_DIR} を確かめてください。')
+                if target in seen:
+                    continue
+                seen.add(target)
+                rel = target.relative_to(LIB_ROOT).as_posix() if target.is_relative_to(LIB_ROOT) else target.name
+                if target.is_relative_to(LIB_DIR):
+                    used.append(rel)
+                out.append(f"// ---- {rel} ----")
+                out.extend(expand(target, True))
+                out.append(f"// ---- ここまで {rel} ----")
+                continue
+            if META_LINE.match(line):
+                continue  # 索引用のメモは提出に要らない
+            if is_lib and PRAGMA_ONCE.match(line):
+                continue
+            out.append(line)
+        return out
+
+    body = expand(src, False)
+    while body and not body[0].strip():
+        body.pop(0)
+    head: list[str] = []
+    if used:
+        commit = git(LIB_ROOT, "rev-parse", "HEAD") or "unknown"
+        head = [
+            "// 自作ライブラリを kp で展開したコードです（展開は生成 AI を使わないスクリプトで行っています）。",
+            f"// ライブラリ: {CONFIG['library_url']}",
+            f"// このコードで使ったファイル（コミット {commit[:12]}）:",
+        ] + [f"//   {CONFIG['library_url']}/blob/{commit}/{u}" for u in used] + [""]
+    return "\n".join(head + body) + "\n", used
+
+
+def git(repo: Path, *args: str) -> str | None:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def library_publish_problems(used: list[str]) -> list[str]:
+    """使ったライブラリが、まだ公開（push）されていない変更を含んでいないか調べる。"""
+    problems = []
+    if not (LIB_ROOT / ".git").exists():
+        return [f"{LIB_ROOT} が git リポジトリではありません"]
+    dirty = git(LIB_ROOT, "status", "--porcelain", "--", *used)
+    if dirty:
+        problems.append("コミットしていない変更があります:\n    " + dirty.replace("\n", "\n    "))
+    upstream = git(LIB_ROOT, "rev-parse", "--abbrev-ref", "@{u}")
+    if not upstream:
+        problems.append("リモートの追跡ブランチがありません（git push -u origin main をしていますか）")
+    else:
+        unpushed = git(LIB_ROOT, "log", "--oneline", "@{u}..HEAD", "--", *used)
+        if unpushed:
+            problems.append("push していないコミットがあります:\n    " + unpushed.replace("\n", "\n    "))
+    return problems
+
+
+def check_bundled_compiles(code: str) -> None:
+    """展開したコードだけで（ライブラリのフォルダなしで）コンパイルできるかを確かめる。"""
+    r = subprocess.run([find_cxx(), f"-std={CONFIG['cxx_std']}", "-fsyntax-only", "-x", "c++", "-"],
+                       input=code, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stderr)
+        die("展開したコードがコンパイルできません。")
+
+
+def cmd_bundle(args) -> None:
+    src = resolve_file(args.file)
+    code, _ = bundle(src)
+    sys.stdout.write(code)
+
+
+def cmd_copy(args) -> None:
+    src = resolve_file(args.file)
+    code, used = bundle(src)
+    if used:
+        issues = library_publish_problems(used)
+        if issues:
+            print(RED(BOLD("使ったライブラリに、まだ公開していない変更があります。")))
+            for s in issues:
+                print(RED("  - " + s))
+            print(YELLOW("生成 AI と一緒に書いたコードは、コンテスト開始前に公開されている必要があります（AtCoder 生成 AI 対策ルール）。"))
+            if not args.force:
+                die("コピーを止めました。自分で書いたコードだけの変更で問題がないと確かめたときは --force を付けてください。")
+            print(YELLOW("--force が付いているので続けます。"))
+    check_bundled_compiles(code)
+    out = BUILD / "bundled" / src.name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(code, encoding="utf-8")
+    tool = copy_to_clipboard(code)
+    print(GREEN(BOLD(f"クリップボードにコピーしました（{tool}、{code.count(chr(10))} 行）")))
+    print(f"  ライブラリ: {', '.join(used) if used else 'なし'}")
+    print(DIM(f"  同じ内容: {out.relative_to(ROOT)}"))
+    print("  AtCoder の提出欄に貼り付けてください。")
+
+
+# ───────── 索引と検索 ─────────
+def load_indexer():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import indexer  # noqa: PLC0415
+    return indexer
+
+
+def load_index() -> dict:
+    p = ROOT / "index.json"
+    if not p.exists():
+        load_indexer().build(fetch_difficulty=False, quiet=True)
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def color_name(d) -> str:
+    if d is None:
+        return "?"
+    for lim, name in [(400, "灰"), (800, "茶"), (1200, "緑"), (1600, "水"), (2000, "青"), (2400, "黄"), (2800, "橙")]:
+        if d < lim:
+            return name
+    return "赤"
+
+
+def print_entry(e: dict) -> None:
+    diff = e.get("difficulty")
+    print(BOLD(f"{e['id']}  {e['title']}") + DIM(f"  [{color_name(diff)}{'' if diff is None else ' ' + str(diff)}]"))
+    if e["tags"]:
+        print("    " + YELLOW(" / ".join(e["tags"])))
+    for line in e["idea"]:
+        print("    " + line)
+    print(DIM(f"    {e['path']}"))
+
+
+def cmd_find(args) -> None:
+    indexer = load_indexer()
+    idx = load_index()
+    hits = indexer.search(idx, " ".join(args.words), include_code=args.code)
+    if not hits:
+        print("見つかりませんでした。タグの一覧は INDEX.md、まとめて見るなら kp open")
+        return
+    for e in hits[: args.limit]:
+        print_entry(e)
+    if len(hits) > args.limit:
+        print(DIM(f"ほかに {len(hits) - args.limit} 件（-n で増やせます）"))
+
+
+def cmd_similar(args) -> None:
+    indexer = load_indexer()
+    idx = load_index()
+    base = next((e for e in idx["problems"] if e["id"] == args.id), None)
+    if not base:
+        die(f"{args.id} は索引にありません（kp index で作り直してください）")
+    print_entry(base)
+    print(DIM("── タグが近い問題 ──"))
+    for e, score in indexer.similar(idx, base)[: args.limit]:
+        print(DIM(f"[{score:.2f}] "), end="")
+        print_entry(e)
+
+
+def cmd_index(args) -> None:
+    load_indexer().build(fetch_difficulty=args.fetch_difficulty, quiet=False)
+
+
+def cmd_open(args) -> None:
+    page = ROOT / "docs" / "index.html"
+    if not page.exists():
+        load_indexer().build(fetch_difficulty=False, quiet=True)
+    open_in_browser(page)
+
+
+def cmd_doctor(args) -> None:
+    print(BOLD("kp の環境"))
+    print(f"  OS: {'WSL' if is_wsl() else sys.platform}")
+    cxx = find_cxx()
+    ver = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+    print(f"  コンパイラ: {cxx}（{ver}）")
+    tool = "clip.exe" if is_wsl() else ("pbcopy" if sys.platform == "darwin" else next((c for c in ["wl-copy", "xclip", "xsel"] if shutil.which(c)), "なし"))
+    print(f"  クリップボード: {tool}")
+    print(f"  ライブラリ: {LIB_ROOT} {'あり' if LIB_DIR.exists() else RED('見つかりません')}")
+    if LIB_DIR.exists():
+        files = [p.relative_to(LIB_ROOT).as_posix() for p in LIB_DIR.rglob("*.hpp")]
+        issues = library_publish_problems(files)
+        print("  ライブラリの公開状態: " + (GREEN("すべて push 済み") if not issues else RED("未公開の変更あり")))
+        for s in issues:
+            print(RED("    - " + s))
+    vscode = ROOT / ".vscode" / "settings.json"
+    if vscode.exists() and '"github.copilot.enable"' in vscode.read_text(encoding="utf-8"):
+        print("  VS Code: このフォルダでは AI の補完をオフにする設定が入っています")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="kp", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("new", help="問題のファイルとサンプルを作る")
+    p.add_argument("target", help="コンテスト ID（abc400 など）か問題の URL")
+    p.add_argument("letters", nargs="*", help="問題の記号（a b c）。省略するとコンテストの全問題")
+    p.set_defaults(func=cmd_new)
+    for name, fn, h in [("test", cmd_test, "サンプルで確かめる"), ("run", cmd_run, "手で入力して動かす"),
+                        ("bundle", cmd_bundle, "展開した結果を表示する")]:
+        p = sub.add_parser(name, help=h)
+        p.add_argument("file", nargs="?")
+        p.set_defaults(func=fn)
+    p = sub.add_parser("copy", help="展開してクリップボードにコピーする（提出用）")
+    p.add_argument("file", nargs="?")
+    p.add_argument("--force", action="store_true", help="ライブラリに未公開の変更があってもコピーする")
+    p.set_defaults(func=cmd_copy)
+    p = sub.add_parser("find", help="解いた問題を探す")
+    p.add_argument("words", nargs="+")
+    p.add_argument("-c", "--code", action="store_true", help="コードの中も探す")
+    p.add_argument("-n", "--limit", type=int, default=10)
+    p.set_defaults(func=cmd_find)
+    p = sub.add_parser("similar", help="タグが近い問題を出す")
+    p.add_argument("id")
+    p.add_argument("-n", "--limit", type=int, default=5)
+    p.set_defaults(func=cmd_similar)
+    p = sub.add_parser("index", help="索引と閲覧ページを作り直す")
+    p.add_argument("--fetch-difficulty", action="store_true", help="AtCoder Problems から難易度を取ってきて空欄を埋める")
+    p.set_defaults(func=cmd_index)
+    sub.add_parser("open", help="閲覧ページをブラウザで開く").set_defaults(func=cmd_open)
+    sub.add_parser("doctor", help="環境を確かめる").set_defaults(func=cmd_doctor)
+    args = ap.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

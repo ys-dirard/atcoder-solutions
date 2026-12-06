@@ -1,0 +1,16 @@
+{
+  // コンテスト中は生成 AI を使えないので、このフォルダでは AI の補完とチャットを切っておく
+  "chat.disableAIFeatures": true,
+  "github.copilot.enable": { "*": false },
+  "github.copilot.editor.enableAutoCompletions": false,
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "editor.inlineSuggest.enabled": false,
+
+  // AI ではない普通の補完（単語・スニペット）は使ってよい
+  "editor.snippetSuggestions": "top",
+  "files.associations": { "*.hpp": "cpp" },
+  "C_Cpp.default.cppStandard": "gnu++23",
+  "C_Cpp.default.includePath": ["${workspaceFolder}/../kyopro-library/lib"],
+  "C_Cpp.default.defines": ["LOCAL"],
+  "search.exclude": { ".build": true, "docs": true, "index.json": true }
+}

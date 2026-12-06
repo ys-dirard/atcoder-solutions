@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# kp コマンドの入口。tools/kp.py に渡すだけ。
+exec python3 "$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || realpath "$0")")" && pwd)/tools/kp.py" "$@"

@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "kp: サンプルで確かめる",
+      "type": "shell",
+      "command": "./kp test '${file}'",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "kp: 展開してクリップボードにコピー（提出用）",
+      "type": "shell",
+      "command": "./kp copy '${file}'",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "kp: 手で入力して動かす",
+      "type": "shell",
+      "command": "./kp run '${file}'",
+      "presentation": { "reveal": "always", "panel": "dedicated", "focus": true, "clear": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "kp: 解いた問題を探す",
+      "type": "shell",
+      "command": "./kp find ${input:query}",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "kp: 閲覧ページを開く",
+      "type": "shell",
+      "command": "./kp index && ./kp open",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "query", "type": "promptString", "description": "キーワード・タグ・問題 ID（空白で区切ると全部を含む）" }
+  ]
+}

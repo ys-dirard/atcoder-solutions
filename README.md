@@ -1,0 +1,100 @@
+# atcoder-solutions
+
+AtCoder で解いた問題の解答集と、コンテストで使う道具（`kp`）です。自作ライブラリは別のリポジトリ [kyopro-library](https://github.com/ys-dirard/kyopro-library) にあります。
+
+- 閲覧ページ: [docs/index.html](https://ys-dirard.github.io/atcoder-solutions/)（手元でも `kp open` で開けます。ネットにつながらなくても動きます）
+- 一覧（テキスト）: [INDEX.md](INDEX.md)
+
+## 生成 AI のルールとの関係
+
+AtCoder の生成 AI 対策ルール（20251003 版）では、コンテスト中に生成 AI を使えません。コンテスト前に生成 AI と一緒に書いたコードは、開始前に Web で公開されていて、提出するソースに出典の URL を書けば使えます。そのため、次のようにしています。
+
+- 提出までの道具（`kp`）は、生成 AI を使わない決まった処理だけのスクリプトです
+- このフォルダを VS Code で開くと、AI の補完とチャットが切れる設定（`.vscode/settings.json`）が入っています
+- 解答ファイルとライブラリには、誰が書いたか（`@author self` か `ai-assisted`）を書いています
+- `kp copy` は、使ったライブラリの URL とコミットを提出コードの先頭に自動で書き込みます。ライブラリに push していない変更があるときは、コピーを止めます
+- 閲覧ページで「AI と一緒」の解答を開くと、流用するときに書く URL をコピーできます
+
+## 準備
+
+2 つのリポジトリを同じフォルダに並べて置きます（`kp.json` の `library_path` が `../kyopro-library` を指しています）。
+
+```sh
+git clone https://github.com/ys-dirard/kyopro-library.git
+git clone https://github.com/ys-dirard/atcoder-solutions.git
+cd atcoder-solutions
+ln -s "$PWD/kp" ~/.local/bin/kp   # どこからでも kp で呼べるようにする（~/.local/bin に PATH が通っていること）
+kp doctor                           # コンパイラ、クリップボード、ライブラリの状態を確かめる
+```
+
+| 環境 | 必要なもの | クリップボード |
+|---|---|---|
+| WSL（Ubuntu） | `sudo apt install g++ python3` | `clip.exe`（Windows 側に入る） |
+| macOS | `brew install gcc`（Mac の `g++` は clang なので GCC を別に入れる） | `pbcopy` |
+| Linux | `g++`、`python3` | `wl-copy` か `xclip` |
+
+AC Library は使いません（自分で実装する方針）。
+
+## コンテスト中の流れ
+
+```sh
+kp new abc400          # 全問題のファイル problems/abc400/abc400_a.cpp … とサンプルを作る
+# VS Code で書く（AI の補完は切れている）
+kp test                # 最後に保存したファイルをコンパイルしてサンプルで確かめる
+kp copy                # ライブラリを展開してクリップボードへ。AtCoder の提出欄に貼る
+```
+
+VS Code では、コマンドパレットの「タスクの実行」から同じことができます（`.vscode/tasks.json`）。よく使うものは、ユーザー設定の `keybindings.json` にキーを割り当てておくと楽です。
+
+```json
+[
+  { "key": "ctrl+alt+t", "command": "workbench.action.tasks.runTask", "args": "kp: サンプルで確かめる" },
+  { "key": "ctrl+alt+c", "command": "workbench.action.tasks.runTask", "args": "kp: 展開してクリップボードにコピー（提出用）" }
+]
+```
+
+## 似た問題を探す
+
+```sh
+kp find 二分探索            # タグ（別名でもよい：lower_bound、binary search …）・問題名・要点から探す
+kp find ソート 区間         # 空白で区切ると全部を含む問題
+kp find -c stable_sort     # コードの中も探す
+kp similar abc361_c        # タグが近い問題
+kp open                    # 閲覧ページ（検索、色とタグで絞り込み、タグ×難易度の地図、似た問題、コード）
+```
+
+閲覧ページの操作: `/` で検索欄、`↑` `↓`（または `j` `k`）で一覧を移動、`Esc` で閉じる。URL に検索条件が残るので、よく使う条件はブックマークできます。
+
+コンテスト中は、Web 検索の AI 要約を見ないよう、手元の `kp find` と閲覧ページで探すのがおすすめです。
+
+## 解いた後の整理
+
+解答ファイルの先頭のコメントを埋めてから `kp index` を実行すると、索引と閲覧ページが作り直されます。
+
+```cpp
+// @problem https://atcoder.jp/contests/abc361/tasks/abc361_c
+// @title ABC361 C - Make Them Narrow
+// @difficulty 342                         （空なら kp index --fetch-difficulty で AtCoder Problems から埋まる）
+// @tags ソート, 全探索, 区間                （tags.txt にあるタグ名を , 区切りで）
+// @idea 最大と最小は並び順によらないので並べ替えてよい   （何行でも）
+// @idea 残すのは並べた後の連続した N-K 個。K+1 通りの区間の幅の最小
+// @author self                             （生成 AI と一緒に書いたものは ai-assisted）
+// @date 2026-12-11
+// @article https://...                     （解説記事があれば）
+```
+
+- タグは `tags.txt` で管理します。別名を足しておくと、その言葉でも検索で見つかります
+- 使ったライブラリは `#include "..."` から自動で拾うので、書く必要はありません
+- `tests/`（サンプル）と `.build/` は git に入れません
+
+## ファイル
+
+```
+problems/<コンテスト>/<問題ID>.cpp   解答
+templates/main.cpp                  kp new が使うひな形
+tags.txt                            タグと別名の辞書
+tools/kp.py                         kp 本体（Python の標準ライブラリだけ）
+tools/indexer.py                    索引づくり
+tools/viewer_template.html          閲覧ページのひな形
+index.json / INDEX.md / docs/       kp index が作るもの
+```

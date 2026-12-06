@@ -1,0 +1,69 @@
+# タグの辞書。「タグ: 別名, 別名, ...」の形で書く。# の行は分類の見出し。
+# 解答ファイルの @tags にはここにあるタグ名を書く。検索では別名でも見つかる。
+
+# 基本
+全探索: brute force, 総当たり, 全列挙, 全部試す
+シミュレーション: simulation, 実装, 手順通り
+文字列: string, 文字
+ソート: sort, 並べ替え, 整列, 比較関数
+配列: vector, 数列, リスト
+2 次元配列: グリッド, grid, 盤面, マス目
+連続: 連続, ランレングス, streak
+区間: 区間, 範囲, ウィンドウ, 窓
+確率: probability, 確率
+貪欲: greedy, 貪欲法, 欲張り
+構築: construct, 構築
+計算量: 計算量, オーダー, 高速化
+入出力: 入出力, 高速入出力, 出力形式
+デバッグ: debug
+
+# 探索
+bit 全探索: bit, ビット全探索, 部分集合, 2 進数
+順列全探索: next_permutation, 順列
+再帰: recursion, 再帰関数
+二分探索: binary search, lower_bound, upper_bound, 二分法, めぐる式
+尺取り法: two pointers, しゃくとり, 2 ポインタ
+半分全列挙: meet in the middle
+BFS: 幅優先探索, breadth first
+DFS: 深さ優先探索, depth first
+
+# 累積・データ構造
+累積和: prefix sum, 累積
+2 次元累積和: 2d prefix sum
+いもす法: imos, 差分, 区間加算
+set: set, multiset, 集合
+map: map, 連想配列, 辞書, カウント
+priority_queue: heap, ヒープ, 優先度付きキュー
+stack: スタック
+queue: キュー
+deque: 両端キュー
+Union-Find: union find, dsu, 素集合
+セグメント木: segment tree, セグ木, segtree
+BIT: fenwick, binary indexed tree
+
+# 数学
+整数: 整数, 割り算, 余り
+約数: divisor, 約数列挙
+素数: prime, 素因数分解, エラトステネス
+GCD: gcd, lcm, 最大公約数, 最小公倍数
+mod: modint, 998244353, 1000000007
+繰り返し二乗法: pow, 累乗
+組み合わせ: nCr, 二項係数, combination
+期待値: expectation, 期待値
+幾何: geometry, 座標, 距離
+偶奇: parity, 偶数, 奇数
+
+# グラフ
+グラフ: graph, 隣接リスト
+木: tree, 根付き木
+最短経路: shortest path, 距離
+ダイクストラ: dijkstra
+トポロジカルソート: topological sort, DAG
+最小全域木: mst, クラスカル, kruskal
+
+# DP
+DP: 動的計画法, dynamic programming
+ナップサック: knapsack
+区間 DP: interval dp
+bit DP: bitdp, 集合 dp
+桁 DP: digit dp

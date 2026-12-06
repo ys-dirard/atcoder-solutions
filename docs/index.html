@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AtCoder 解答集</title>
+<style>
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --text: #1f2421; --muted: #6b726d; --line: #dfe3df;
+  --accent: #2f7d5b; --accent-soft: #e3f1ea; --warn-bg: #fff6e0; --warn-line: #f0d48a; --code-bg: #f3f4f2;
+  --c-gray: #808080; --c-brown: #804000; --c-green: #008000; --c-cyan: #00c0c0; --c-blue: #0000ff;
+  --c-yellow: #c0c000; --c-orange: #ff8000; --c-red: #ff0000; --c-none: #b9bdb9;
+  --kw: #7a3e9d; --str: #a0522d; --com: #8a948d; --num: #1c6fb0; --pre: #b0396b; --type: #2f7d5b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161917; --surface: #1f2321; --text: #e6e9e6; --muted: #9aa29c; --line: #333a36;
+    --accent: #5fc395; --accent-soft: #23362c; --warn-bg: #3a3220; --warn-line: #6b5a2c; --code-bg: #181b19;
+    --c-gray: #a0a0a0; --c-brown: #b5763a; --c-green: #3fbf3f; --c-cyan: #2fd6d6; --c-blue: #6f8dff;
+    --c-yellow: #d8d84a; --c-orange: #ff9a3c; --c-red: #ff5a5a; --c-none: #5b625d;
+    --kw: #c792ea; --str: #e5a26b; --com: #6f7a73; --num: #79b8ff; --pre: #f07fb0; --type: #7fd4a8;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+header.top { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 16px; white-space: nowrap; }
+.brand small { font-weight: 400; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.tabs { display: flex; gap: 4px; }
+.tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 12px; cursor: pointer; font-size: 13px; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.search { flex: 1 1 280px; display: flex; gap: 8px; align-items: center; }
+.search input[type=search] { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 15px; }
+.search input[type=search]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.search label { font-size: 12px; color: var(--muted); white-space: nowrap; display: flex; gap: 4px; align-items: center; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 40px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.group > span.label { color: var(--muted); margin-right: 2px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 1px 9px; cursor: pointer; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 600; }
+.chip .n { color: var(--muted); font-weight: 400; font-size: 11px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+select { font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+details.tagbox { margin: 4px 0 10px; font-size: 13px; }
+details.tagbox summary { cursor: pointer; color: var(--muted); }
+.tagcat { margin: 6px 0; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.tagcat b { font-size: 12px; color: var(--muted); min-width: 7em; }
+.active-filters { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; min-height: 1.2em; }
+.active-filters button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 4px; }
+.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; text-align: left; width: 100%; }
+.card:hover { border-color: var(--accent); }
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.card .t { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14.5px; }
+.card .t .id { font: 12px ui-monospace, monospace; color: var(--muted); font-weight: 400; }
+.card .idea { color: var(--muted); font-size: 13px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .tags { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tg { font-size: 11.5px; background: var(--accent-soft); border-radius: 4px; padding: 0 6px; }
+.tg.ai { background: var(--warn-bg); }
+mark { background: color-mix(in srgb, var(--c-yellow) 40%, transparent); color: inherit; border-radius: 2px; }
+.detail { position: sticky; top: 70px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; max-height: calc(100vh - 86px); overflow: auto; }
+.detail h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+.meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.section { margin-top: 12px; }
+.section h3 { font-size: 13px; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+.idea-list { margin: 0; padding-left: 1.2em; }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-top: 10px; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 13px; text-decoration: none; color: var(--text); }
+.btn:hover { border-color: var(--accent); }
+pre.code { margin: 6px 0 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 0; overflow-x: auto; font: 12.5px/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace; counter-reset: ln; }
+pre.code .l { display: block; padding: 0 12px 0 0; white-space: pre; }
+pre.code .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3em; padding-right: 10px; text-align: right; color: var(--com); user-select: none; }
+.k { color: var(--kw); } .s { color: var(--str); } .c { color: var(--com); font-style: italic; } .nu { color: var(--num); } .p { color: var(--pre); } .ty { color: var(--type); }
+.sim { display: flex; flex-direction: column; gap: 4px; }
+.sim button { border: 0; background: none; text-align: left; cursor: pointer; padding: 2px 0; display: flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--text); }
+.sim button:hover { color: var(--accent); }
+.sim .score { font: 11px ui-monospace, monospace; color: var(--muted); }
+.empty { color: var(--muted); padding: 24px 4px; text-align: center; }
+.back { display: none; }
+.heat { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.heat table { border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+.heat th { font-weight: 600; color: var(--muted); padding: 2px 6px; white-space: nowrap; }
+.heat th.cat { text-align: left; padding-top: 10px; color: var(--text); }
+.heat td.name { white-space: nowrap; padding-right: 8px; }
+.heat td.cell { width: 42px; height: 28px; text-align: center; border-radius: 5px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.heat td.cell.zero { color: transparent; cursor: default; background: color-mix(in srgb, var(--line) 40%, transparent); }
+.heat td.cell:not(.zero):hover { outline: 2px solid var(--accent); }
+.legend { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.stat b { font-size: 16px; }
+.libcard .usage { font: 12.5px ui-monospace, monospace; background: var(--code-bg); border-radius: 6px; padding: 4px 8px; margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 6px 14px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: .92; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .detail { display: none; position: fixed; inset: 0; top: 0; max-height: none; border-radius: 0; z-index: 20; padding-top: 10px; }
+  .detail.open { display: block; }
+  .back { display: inline-block; margin-bottom: 8px; }
+  .search label.code-opt span { display: none; }
+  .bar { padding: 8px 12px; gap: 8px; }
+  main { padding: 10px 12px 40px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">AtCoder 解答集<small id="count"></small></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="problems">問題</button>
+      <button class="tab" role="tab" data-tab="map">地図</button>
+      <button class="tab" role="tab" data-tab="library">ライブラリ</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="キーワード・タグ・問題 ID で探す" autocomplete="off" aria-label="検索">
+      <label class="code-opt"><input id="incode" type="checkbox"> <span>コードも</span></label>
+      <kbd title="検索欄へ移動">/</kbd>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="view-problems">
+    <div class="filters">
+      <div class="group" id="f-color"><span class="label">難易度</span></div>
+      <div class="group" id="f-author"><span class="label">書いた人</span></div>
+      <div class="group"><span class="label">並び</span>
+        <select id="sort">
+          <option value="score">関連の強い順</option>
+          <option value="new">新しい順</option>
+          <option value="easy">易しい順</option>
+          <option value="hard">難しい順</option>
+          <option value="contest">コンテスト順</option>
+        </select>
+      </div>
+    </div>
+    <details class="tagbox" id="tagbox"><summary>タグで絞る（複数選ぶと全部を含む問題）</summary><div id="f-tags"></div></details>
+    <div class="active-filters" id="active"></div>
+    <div class="layout">
+      <div class="list" id="list"></div>
+      <aside class="detail" id="detail"></aside>
+    </div>
+  </section>
+  <section id="view-map" hidden>
+    <div class="stats" id="stats"></div>
+    <p class="legend">タグ（行）と難易度の色（列）ごとの問題数です。数字を押すと、その条件で絞り込んだ一覧に移ります。</p>
+    <div class="heat" id="heat"></div>
+  </section>
+  <section id="view-library" hidden>
+    <div class="layout">
+      <div class="list" id="liblist"></div>
+      <aside class="detail" id="libdetail"></aside>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const INDEX = {"generated": "2026-12-06T11:31:32", "solutions_url": "https://github.com/ys-dirard/atcoder-solutions", "library_url": "https://github.com/ys-dirard/kyopro-library", "tags": {"全探索": {"category": "基本", "aliases": ["brute force", "総当たり", "全列挙", "全部試す"]}, "シミュレーション": {"category": "基本", "aliases": ["simulation", "実装", "手順通り"]}, "文字列": {"category": "基本", "aliases": ["string", "文字"]}, "ソート": {"category": "基本", "aliases": ["sort", "並べ替え", "整列", "比較関数"]}, "配列": {"category": "基本", "aliases": ["vector", "数列", "リスト"]}, "2 次元配列": {"category": "基本", "aliases": ["グリッド", "grid", "盤面", "マス目"]}, "連続": {"category": "基本", "aliases": ["連続", "ランレングス", "streak"]}, "区間": {"category": "基本", "aliases": ["区間", "範囲", "ウィンドウ", "窓"]}, "確率": {"category": "基本", "aliases": ["probability", "確率"]}, "貪欲": {"category": "基本", "aliases": ["greedy", "貪欲法", "欲張り"]}, "構築": {"category": "基本", "aliases": ["construct", "構築"]}, "計算量": {"category": "基本", "aliases": ["計算量", "オーダー", "高速化"]}, "入出力": {"category": "基本", "aliases": ["入出力", "高速入出力", "出力形式"]}, "デバッグ": {"category": "基本", "aliases": ["debug"]}, "bit 全探索": {"category": "探索", "aliases": ["bit", "ビット全探索", "部分集合", "2 進数"]}, "順列全探索": {"category": "探索", "aliases": ["next_permutation", "順列"]}, "再帰": {"category": "探索", "aliases": ["recursion", "再帰関数"]}, "二分探索": {"category": "探索", "aliases": ["binary search", "lower_bound", "upper_bound", "二分法", "めぐる式"]}, "尺取り法": {"category": "探索", "aliases": ["two pointers", "しゃくとり", "2 ポインタ"]}, "半分全列挙": {"category": "探索", "aliases": ["meet in the middle"]}, "BFS": {"category": "探索", "aliases": ["幅優先探索", "breadth first"]}, "DFS": {"category": "探索", "aliases": ["深さ優先探索", "depth first"]}, "累積和": {"category": "累積・データ構造", "aliases": ["prefix sum", "累積"]}, "2 次元累積和": {"category": "累積・データ構造", "aliases": ["2d prefix sum"]}, "いもす法": {"category": "累積・データ構造", "aliases": ["imos", "差分", "区間加算"]}, "set": {"category": "累積・データ構造", "aliases": ["set", "multiset", "集合"]}, "map": {"category": "累積・データ構造", "aliases": ["map", "連想配列", "辞書", "カウント"]}, "priority_queue": {"category": "累積・データ構造", "aliases": ["heap", "ヒープ", "優先度付きキュー"]}, "stack": {"category": "累積・データ構造", "aliases": ["スタック"]}, "queue": {"category": "累積・データ構造", "aliases": ["キュー"]}, "deque": {"category": "累積・データ構造", "aliases": ["両端キュー"]}, "Union-Find": {"category": "累積・データ構造", "aliases": ["union find", "dsu", "素集合"]}, "セグメント木": {"category": "累積・データ構造", "aliases": ["segment tree", "セグ木", "segtree"]}, "BIT": {"category": "累積・データ構造", "aliases": ["fenwick", "binary indexed tree"]}, "整数": {"category": "数学", "aliases": ["整数", "割り算", "余り"]}, "約数": {"category": "数学", "aliases": ["divisor", "約数列挙"]}, "素数": {"category": "数学", "aliases": ["prime", "素因数分解", "エラトステネス"]}, "GCD": {"category": "数学", "aliases": ["gcd", "lcm", "最大公約数", "最小公倍数"]}, "mod": {"category": "数学", "aliases": ["modint", "998244353", "1000000007"]}, "繰り返し二乗法": {"category": "数学", "aliases": ["pow", "累乗"]}, "組み合わせ": {"category": "数学", "aliases": ["nCr", "二項係数", "combination"]}, "期待値": {"category": "数学", "aliases": ["expectation", "期待値"]}, "幾何": {"category": "数学", "aliases": ["geometry", "座標", "距離"]}, "偶奇": {"category": "数学", "aliases": ["parity", "偶数", "奇数"]}, "グラフ": {"category": "グラフ", "aliases": ["graph", "隣接リスト"]}, "木": {"category": "グラフ", "aliases": ["tree", "根付き木"]}, "最短経路": {"category": "グラフ", "aliases": ["shortest path", "距離"]}, "ダイクストラ": {"category": "グラフ", "aliases": ["dijkstra"]}, "トポロジカルソート": {"category": "グラフ", "aliases": ["topological sort", "DAG"]}, "最小全域木": {"category": "グラフ", "aliases": ["mst", "クラスカル", "kruskal"]}, "DP": {"category": "DP", "aliases": ["動的計画法", "dynamic programming"]}, "ナップサック": {"category": "DP", "aliases": ["knapsack"]}, "区間 DP": {"category": "DP", "aliases": ["interval dp"]}, "bit DP": {"category": "DP", "aliases": ["bitdp", "集合 dp"]}, "桁 DP": {"category": "DP", "aliases": ["digit dp"]}}, "problems": [{"id": "abc308_c", "contest": "abc308", "title": "ABC308 C - Standings", "url": "https://atcoder.jp/contests/abc308/tasks/abc308_c", "difficulty": 605, "tags": ["ソート", "整数"], "idea": ["成功率は double だと 19 桁目で区別できない", "A_x (A_y + B_y) と A_y (A_x + B_x) を long long で比べる（分母を払う）"], "author": "ai-assisted", "date": "2026-12-10", "article": "https://niwatori-techlab.com/articles/algo-004-sort/", "libs": [], "path": "problems/abc308/abc308_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc308/abc308_c.cpp", "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    vector<long long> A(N), B(N);\n    for (int i = 0; i < N; i++) cin >> A[i] >> B[i];\n\n    vector<int> order(N);\n    for (int i = 0; i < N; i++) order[i] = i;\n\n    sort(order.begin(), order.end(), [&](int x, int y) {\n        // 成功率 A[x] / (A[x] + B[x]) と A[y] / (A[y] + B[y]) を、分母を払って整数で比べる\n        long long left = A[x] * (A[y] + B[y]);\n        long long right = A[y] * (A[x] + B[x]);\n        if (left != right) return left > right;  // 成功率が高いほうを前に\n        return x < y;                            // 同じなら番号が小さいほうを前に\n    });\n\n    for (int k = 0; k < N; k++) {\n        if (k > 0) cout << ' ';\n        cout << order[k] + 1;\n    }\n    cout << endl;\n    return 0;\n}\n"}, {"id": "abc323_b", "contest": "abc323", "title": "ABC323 B - Round-Robin Tournament", "url": "https://atcoder.jp/contests/abc323/tasks/abc323_b", "difficulty": 75, "tags": ["ソート"], "idea": ["勝ち数を数え、番号の配列を比較関数で並べる", "勝ち数が違えば多いほうが前、同じなら番号の小さいほうが前"], "author": "ai-assisted", "date": "2026-12-10", "article": "https://niwatori-techlab.com/articles/algo-004-sort/", "libs": [], "path": "problems/abc323/abc323_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc323/abc323_b.cpp", "code": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    vector<string> S(N);\n    for (int i = 0; i < N; i++) cin >> S[i];\n\n    vector<int> win(N, 0);              // win[i] = プレイヤー i（0 から数える）の勝ち数\n    for (int i = 0; i < N; i++) {\n        for (int j = 0; j < N; j++) {\n            if (S[i][j] == 'o') win[i]++;\n        }\n    }\n\n    vector<int> order(N);               // 並べ替えるのはプレイヤーの番号\n    for (int i = 0; i < N; i++) order[i] = i;\n\n    sort(order.begin(), order.end(), [&](int a, int b) {\n        if (win[a] != win[b]) return win[a] > win[b];  // 勝ち数が多いほうを前に\n        return a < b;                                  // 同じなら番号が小さいほうを前に\n    });\n\n    for (int k = 0; k < N; k++) {\n        if (k > 0) cout << ' ';\n        cout << order[k] + 1;           // 1 から数える番号に直して出力\n    }\n    cout << endl;\n    return 0;\n}\n"}, {"id": "abc341_c", "contest": "abc341", "title": "ABC341 C - Takahashi Gets Lost", "url": "https://atcoder.jp/contests/abc341/tasks/abc341_c", "difficulty": 406, "tags": ["シミュレーション", "全探索", "2 次元配列"], "idea": ["陸のマスすべてを出発点として試し、手順どおりに動かして一度も海に入らないものを数える", "外周は海なので、はみ出す前に必ず止まる"], "author": "ai-assisted", "date": "2026-12-09", "article": "https://niwatori-techlab.com/articles/algo-003-simulation/", "libs": [], "path": "problems/abc341/abc341_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc341/abc341_c.cpp", "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int H, W, N;\n    cin >> H >> W >> N;\n    string T;\n    cin >> T;\n    vector<string> S(H);\n    for (int i = 0; i < H; i++) cin >> S[i];\n\n    int answer = 0;\n    for (int si = 0; si < H; si++) {\n        for (int sj = 0; sj < W; sj++) {\n            if (S[si][sj] == '#') continue;  // 海には不時着しない\n            int i = si, j = sj;\n            bool ok = true;\n            for (int k = 0; k < N; k++) {\n                if (T[k] == 'L') j--;\n                if (T[k] == 'R') j++;\n                if (T[k] == 'U') i--;\n                if (T[k] == 'D') i++;\n                if (S[i][j] == '#') {  // 外周は海なので、はみ出す前に必ず止まる\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok) answer++;\n        }\n    }\n    cout << answer << endl;\n    return 0;\n}\n"}, {"id": "abc361_c", "contest": "abc361", "title": "ABC361 C - Make Them Narrow", "url": "https://atcoder.jp/contests/abc361/tasks/abc361_c", "difficulty": 342, "tags": ["ソート", "全探索", "区間"], "idea": ["最大と最小は並び順によらないので並べ替えてよい", "残すのは並べた後の連続した N-K 個。K+1 通りの区間の幅の最小"], "author": "ai-assisted", "date": "2026-12-11", "article": "https://niwatori-techlab.com/articles/algo-005-brute-force-sort/", "libs": [], "path": "problems/abc361/abc361_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc361/abc361_c.cpp", "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, K;\n    cin >> N >> K;\n    vector<int> A(N);\n    for (int i = 0; i < N; i++) cin >> A[i];\n\n    sort(A.begin(), A.end());           // 小さい順に並べる\n    int M = N - K;                      // 残す個数\n    int best = A[N - 1] - A[0];         // どの区間よりも大きくない初期値（全体の幅）\n    for (int i = 0; i + M - 1 < N; i++) {\n        // 並べた後の A[i] 〜 A[i + M - 1] を残す。最小は A[i]、最大は A[i + M - 1]\n        best = min(best, A[i + M - 1] - A[i]);\n    }\n    cout << best << endl;\n    return 0;\n}\n"}, {"id": "abc364_c", "contest": "abc364", "title": "ABC364 C - Minimum Glutton", "url": "https://atcoder.jp/contests/abc364/tasks/abc364_c", "difficulty": 189, "tags": ["ソート", "貪欲"], "idea": ["甘さだけでやめさせるなら甘い順、しょっぱさだけならしょっぱい順が最善", "それぞれで超える個数を求めて小さいほう"], "author": "ai-assisted", "date": "2026-12-10", "article": "https://niwatori-techlab.com/articles/algo-004-sort/", "libs": [], "path": "problems/abc364/abc364_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc364/abc364_c.cpp", "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\n// 値の大きい順に食べたとき、合計が limit を超えるのは何個目か（最後まで超えなければ N 個）\nint countEat(vector<long long> v, long long limit) {\n    sort(v.begin(), v.end(), greater<long long>());  // 大きい順に並べる\n    long long sum = 0;\n    for (int i = 0; i < (int)v.size(); i++) {\n        sum += v[i];\n        if (sum > limit) return i + 1;               // i + 1 個食べたところで超えた\n    }\n    return v.size();                                 // 全部食べても超えない\n}\n\nint main() {\n    int N;\n    long long X, Y;\n    cin >> N >> X >> Y;\n    vector<long long> A(N), B(N);\n    for (int i = 0; i < N; i++) cin >> A[i];\n    for (int i = 0; i < N; i++) cin >> B[i];\n    cout << min(countEat(A, X), countEat(B, Y)) << endl;\n    return 0;\n}\n"}, {"id": "abc368_c", "contest": "abc368", "title": "ABC368 C - Triple Attack", "url": "https://atcoder.jp/contests/abc368/tasks/abc368_c", "difficulty": 368, "tags": ["シミュレーション", "整数"], "idea": ["連続する 3 回の攻撃では T のうち 1 つが 3 の倍数なので合計 5 減る", "体力 / 5 回分をまとめて進め、残り 4 以下は 1 回ずつ動かす"], "author": "ai-assisted", "date": "2026-12-09", "article": "https://niwatori-techlab.com/articles/algo-003-simulation/", "libs": [], "path": "problems/abc368/abc368_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc368/abc368_c.cpp", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    vector<long long> H(N);\n    for (int i = 0; i < N; i++) cin >> H[i];\n\n    long long T = 0;\n    for (int i = 0; i < N; i++) {\n        long long h = H[i];\n        // 3 回続けて攻撃すると、T の 3 つの値のうちちょうど 1 つが 3 の倍数なので、合計 5 減る\n        long long k = h / 5;\n        T += 3 * k;\n        h -= 5 * k;\n        // 残り（4 以下）は 1 回ずつ動かす\n        while (h > 0) {\n            T++;\n            if (T % 3 == 0) h -= 3;\n            else h -= 1;\n        }\n    }\n    cout << T << endl;\n    return 0;\n}\n"}, {"id": "abc396_c", "contest": "abc396", "title": "ABC396 C - Buy Balls", "url": "https://atcoder.jp/contests/abc396/tasks/abc396_c", "difficulty": 291, "tags": ["ソート", "全探索", "貪欲"], "idea": ["黒の個数 k を全部試す", "黒は大きい順に k 個、白は大きい順に k 個まで正のものだけ。k を増やすときは差だけ足す"], "author": "ai-assisted", "date": "2026-12-11", "article": "https://niwatori-techlab.com/articles/algo-005-brute-force-sort/", "libs": [], "path": "problems/abc396/abc396_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc396/abc396_c.cpp", "code": "#include <algorithm>\n#include <functional>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, M;\n    cin >> N >> M;\n    vector<long long> B(N), W(M);\n    for (int i = 0; i < N; i++) cin >> B[i];\n    for (int j = 0; j < M; j++) cin >> W[j];\n\n    sort(B.begin(), B.end(), greater<long long>());   // 黒を価値の大きい順に\n    sort(W.begin(), W.end(), greater<long long>());   // 白を価値の大きい順に\n\n    long long blackSum = 0;   // 黒を大きいほうから k 個選んだ合計\n    long long whiteSum = 0;   // 白を大きいほうから k 個まで、正のものだけ選んだ合計\n    long long best = 0;       // k = 0（何も選ばない）のときの 0\n    for (int k = 1; k <= N; k++) {                    // 黒の個数 k を全部試す\n        blackSum += B[k - 1];                         // k 個目の黒を足す\n        if (k <= M && W[k - 1] > 0) whiteSum += W[k - 1];  // 白は k 個まで選べるようになる\n        best = max(best, blackSum + whiteSum);\n    }\n    cout << best << endl;\n    return 0;\n}\n"}, {"id": "abc448_c", "contest": "abc448", "title": "ABC448 C - Except and Min", "url": "https://atcoder.jp/contests/abc448/tasks/abc448_c", "difficulty": 262, "tags": ["ソート", "計算量", "入出力"], "idea": ["ボールを値の小さい順に 1 回だけ並べておく", "取り出すのは 5 個以下なので、先頭から 6 個以内に残っているボールがある"], "author": "ai-assisted", "date": "2026-12-11", "article": "https://niwatori-techlab.com/articles/algo-005-brute-force-sort/", "libs": [], "path": "problems/abc448/abc448_c.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc448/abc448_c.cpp", "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int N, Q;\n    cin >> N >> Q;\n    vector<int> A(N + 1);\n    for (int i = 1; i <= N; i++) cin >> A[i];\n\n    vector<int> order(N);                       // ボールの番号を、書かれた整数の小さい順に並べる\n    for (int i = 0; i < N; i++) order[i] = i + 1;\n    sort(order.begin(), order.end(), [&](int x, int y) { return A[x] < A[y]; });\n\n    for (int q = 0; q < Q; q++) {\n        int K;\n        cin >> K;\n        vector<int> B(K);\n        for (int k = 0; k < K; k++) cin >> B[k];\n\n        for (int t = 0; t < N; t++) {           // 小さいほうから順に見る（多くても K + 1 個で止まる）\n            int ball = order[t];\n            bool removed = false;               // このボールは取り出されているか\n            for (int k = 0; k < K; k++) {\n                if (B[k] == ball) removed = true;\n            }\n            if (!removed) {                     // 袋に残っている最初のボールが最小\n                cout << A[ball] << '\\n';\n                break;\n            }\n        }\n    }\n    return 0;\n}\n"}, {"id": "abc456_b", "contest": "abc456", "title": "ABC456 B - 456", "url": "https://atcoder.jp/contests/abc456/tasks/abc456_b", "difficulty": 96, "tags": ["全探索", "ソート", "確率"], "idea": ["出方 216 通りを全部数える", "3 つの目を並べ替えて (4,5,6) と比べると、順番を気にせず判定できる"], "author": "ai-assisted", "date": "2026-12-11", "article": "https://niwatori-techlab.com/articles/algo-005-brute-force-sort/", "libs": [], "path": "problems/abc456/abc456_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc456/abc456_b.cpp", "code": "#include <algorithm>\n#include <iomanip>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int A[3][6];\n    for (int i = 0; i < 3; i++)\n        for (int j = 0; j < 6; j++) cin >> A[i][j];\n\n    int good = 0;                                   // 4, 5, 6 が 1 つずつ出る出方の数\n    for (int a = 0; a < 6; a++) {                   // 1 個目のサイコロの面\n        for (int b = 0; b < 6; b++) {               // 2 個目のサイコロの面\n            for (int c = 0; c < 6; c++) {           // 3 個目のサイコロの面\n                vector<int> v = {A[0][a], A[1][b], A[2][c]};\n                sort(v.begin(), v.end());           // 小さい順にそろえる\n                if (v[0] == 4 && v[1] == 5 && v[2] == 6) good++;\n            }\n        }\n    }\n    cout << fixed << setprecision(10) << good / 216.0 << endl;\n    return 0;\n}\n"}, {"id": "abc478_a", "contest": "abc478", "title": "ABC478 A - Grapes", "url": "https://atcoder.jp/contests/abc478/tasks/abc478_a", "difficulty": 18, "tags": ["シミュレーション"], "idea": ["1 粒ずつ順番に配り、最後の人の次は最初の人に戻す", "i 粒目は (i mod N) 番目の人がもらう"], "author": "ai-assisted", "date": "2026-12-09", "article": "https://niwatori-techlab.com/articles/algo-003-simulation/", "libs": [], "path": "problems/abc478/abc478_a.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc478/abc478_a.cpp", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, M;\n    cin >> N >> M;\n    vector<int> cnt(N, 0);\n    int person = 0;  // 次に配る人（0 から数える）\n    for (int t = 0; t < M; t++) {\n        cnt[person]++;\n        person++;\n        if (person == N) person = 0;  // 最後の人の次は最初の人\n    }\n    for (int i = 0; i < N; i++) cout << cnt[i] << endl;\n    return 0;\n}\n"}, {"id": "abc478_b", "contest": "abc478", "title": "ABC478 B - Topping", "url": "https://atcoder.jp/contests/abc478/tasks/abc478_b", "difficulty": 90, "tags": ["全探索"], "idea": ["価格が i のトッピングは i 円。i<j<k の 3 つを全部試し、価格の合計が V 以下のものの嬉しさの最大"], "author": "ai-assisted", "date": "2026-12-08", "article": "https://niwatori-techlab.com/articles/algo-002-brute-force/", "libs": [], "path": "problems/abc478/abc478_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc478/abc478_b.cpp", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, V;\n    cin >> N >> V;\n    vector<int> W(N + 1);  // 価格 i のトッピングを W[i] に入れるため 1 から使う\n    for (int i = 1; i <= N; i++) cin >> W[i];\n\n    int best = 0;\n    for (int i = 1; i <= N; i++) {\n        for (int j = i + 1; j <= N; j++) {\n            for (int k = j + 1; k <= N; k++) {\n                if (i + j + k <= V) {\n                    int s = W[i] + W[j] + W[k];\n                    if (s > best) best = s;\n                }\n            }\n        }\n    }\n    cout << best << endl;\n    return 0;\n}\n"}, {"id": "abc479_b", "contest": "abc479", "title": "ABC479 B - Longest Rainy Streak", "url": "https://atcoder.jp/contests/abc479/tasks/abc479_b", "difficulty": 33, "tags": ["文字列", "連続"], "idea": ["今の連続日数 cur と、ここまでの最大 best を持ちながら 1 日ずつ更新する", "晴れたら cur を 0 に戻す"], "author": "ai-assisted", "date": "2026-12-07", "article": "https://niwatori-techlab.com/articles/algo-001-cpp-basics/", "libs": [], "path": "problems/abc479/abc479_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc479/abc479_b.cpp", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int N;\n    string S;\n    cin >> N >> S;\n    int cur = 0;   // 今続いている雨の日数\n    int best = 0;  // これまでの最大\n    for (int i = 0; i < N; i++) {\n        if (S[i] == 'R') {\n            cur++;\n            if (cur > best) best = cur;\n        } else {\n            cur = 0;  // 晴れたら数え直し\n        }\n    }\n    cout << best << endl;\n    return 0;\n}\n"}, {"id": "abc483_b", "contest": "abc483", "title": "ABC483 B - Flip Card Stack", "url": "https://atcoder.jp/contests/abc483/tasks/abc483_b", "difficulty": 75, "tags": ["シミュレーション", "配列"], "idea": ["上から K 枚を reverse してから符号を反転する（裏向きをマイナスで表す）"], "author": "ai-assisted", "date": "2026-12-09", "article": "https://niwatori-techlab.com/articles/algo-003-simulation/", "libs": [], "path": "problems/abc483/abc483_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc483/abc483_b.cpp", "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, Q;\n    cin >> N >> Q;\n    vector<int> deck(N);  // deck[0] が一番上。裏向きはマイナスで表す\n    for (int i = 0; i < N; i++) deck[i] = i + 1;\n\n    for (int q = 0; q < Q; q++) {\n        int K;\n        cin >> K;\n        reverse(deck.begin(), deck.begin() + K);           // 上から K 枚の順番を逆にする\n        for (int i = 0; i < K; i++) deck[i] = -deck[i];    // 表裏を反転する\n    }\n    for (int i = 0; i < N; i++) cout << deck[i] << endl;\n    return 0;\n}\n"}, {"id": "abc485_b", "contest": "abc485", "title": "ABC485 B - Faucets and Drains", "url": "https://atcoder.jp/contests/abc485/tasks/abc485_b", "difficulty": 74, "tags": ["2 次元配列", "全探索"], "idea": ["行がすべて x なら蛇口、列がすべて x なら排水管が詰まっている", "行ごと・列ごとに全部見て調べる"], "author": "ai-assisted", "date": "2026-12-07", "article": "https://niwatori-techlab.com/articles/algo-001-cpp-basics/", "libs": [], "path": "problems/abc485/abc485_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc485/abc485_b.cpp", "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, M;\n    cin >> N >> M;\n    vector<string> S(N);\n    for (int i = 0; i < N; i++) cin >> S[i];\n\n    // 行 i がすべて x なら、蛇口 i が詰まっている\n    for (int i = 0; i < N; i++) {\n        bool allX = true;\n        for (int j = 0; j < M; j++) {\n            if (S[i][j] == 'o') allX = false;\n        }\n        if (allX) {\n            cout << \"Faucet \" << i + 1 << endl;\n            return 0;\n        }\n    }\n    // 列 j がすべて x なら、排水管 j が詰まっている\n    for (int j = 0; j < M; j++) {\n        bool allX = true;\n        for (int i = 0; i < N; i++) {\n            if (S[i][j] == 'o') allX = false;\n        }\n        if (allX) {\n            cout << \"Drain \" << j + 1 << endl;\n            return 0;\n        }\n    }\n    return 0;\n}\n"}, {"id": "abc486_a", "contest": "abc486", "title": "ABC486 A - Phonetic Alphabet", "url": "https://atcoder.jp/contests/abc486/tasks/abc486_a", "difficulty": 21, "tags": ["文字列"], "idea": ["1 文字ずつ対応する単語に置き換える", "2 つ目以降の単語の前にだけ空白を出す"], "author": "ai-assisted", "date": "2026-12-07", "article": "https://niwatori-techlab.com/articles/algo-001-cpp-basics/", "libs": [], "path": "problems/abc486/abc486_a.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/abc486/abc486_a.cpp", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int N;\n    string S;\n    cin >> N >> S;\n    for (int i = 0; i < N; i++) {\n        if (i > 0) cout << ' ';  // 2 つ目からは前に空白を入れる\n        if (S[i] == 'A') cout << \"Alpha\";\n        else if (S[i] == 'B') cout << \"Bravo\";\n        else cout << \"Charlie\";\n    }\n    cout << endl;\n    return 0;\n}\n"}, {"id": "tessoku_book_b", "contest": "tessoku-book", "title": "鉄則本 A02 - Linear Search", "url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_b", "difficulty": null, "tags": ["全探索", "配列"], "idea": ["配列を前から順に見て、X と等しい要素が 1 つでもあるかを調べる"], "author": "ai-assisted", "date": "2026-12-07", "article": "https://niwatori-techlab.com/articles/algo-001-cpp-basics/", "libs": [], "path": "problems/tessoku-book/tessoku_book_b.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/tessoku-book/tessoku_book_b.cpp", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N, X;\n    cin >> N >> X;\n    vector<int> A(N);\n    for (int i = 0; i < N; i++) cin >> A[i];\n\n    bool found = false;  // X が見つかったら true にする\n    for (int i = 0; i < N; i++) {\n        if (A[i] == X) found = true;\n    }\n\n    if (found) cout << \"Yes\" << endl;\n    else cout << \"No\" << endl;\n    return 0;\n}\n"}, {"id": "tessoku_book_e", "contest": "tessoku-book", "title": "鉄則本 A05 - Three Cards", "url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_e", "difficulty": null, "tags": ["全探索", "計算量"], "idea": ["赤と白を決めると青は K - 赤 - 白 で 1 通りに決まる", "3 重ループを 2 重ループにして O(N^2) にする"], "author": "ai-assisted", "date": "2026-12-08", "article": "https://niwatori-techlab.com/articles/algo-002-brute-force/", "libs": [], "path": "problems/tessoku-book/tessoku_book_e.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/tessoku-book/tessoku_book_e.cpp", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int N, K;\n    cin >> N >> K;\n    long long count = 0;\n    for (int r = 1; r <= N; r++) {\n        for (int b = 1; b <= N; b++) {\n            int w = K - r - b;           // 白は残りで決まる\n            if (1 <= w && w <= N) count++;\n        }\n    }\n    cout << count << endl;\n    return 0;\n}\n"}, {"id": "typical90_d", "contest": "typical90", "title": "典型90 004 - Cross Sum（★2）", "url": "https://atcoder.jp/contests/typical90/tasks/typical90_d", "difficulty": null, "tags": ["2 次元配列", "計算量"], "idea": ["行の合計と列の合計を先に作っておく", "答えは 行の合計 + 列の合計 - 自分（2 回数えた分を引く）"], "author": "ai-assisted", "date": "2026-12-08", "article": "https://niwatori-techlab.com/articles/algo-002-brute-force/", "libs": [], "path": "problems/typical90/typical90_d.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/typical90/typical90_d.cpp", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int H, W;\n    cin >> H >> W;\n    vector<vector<int>> A(H, vector<int>(W));\n    for (int i = 0; i < H; i++)\n        for (int j = 0; j < W; j++) cin >> A[i][j];\n\n    vector<int> row(H, 0), col(W, 0);  // 行の合計と列の合計を先に作る\n    for (int i = 0; i < H; i++)\n        for (int j = 0; j < W; j++) {\n            row[i] += A[i][j];\n            col[j] += A[i][j];\n        }\n\n    for (int i = 0; i < H; i++) {\n        for (int j = 0; j < W; j++) {\n            if (j > 0) cout << ' ';\n            cout << row[i] + col[j] - A[i][j];  // 自分は 2 回数えたので 1 回引く\n        }\n        cout << '\\n';\n    }\n    return 0;\n}\n"}, {"id": "typical90_n", "contest": "typical90", "title": "典型90 014 - We Used to Sing a Song Together（★3）", "url": "https://atcoder.jp/contests/typical90/tasks/typical90_n", "difficulty": null, "tags": ["ソート", "貪欲"], "idea": ["家も学校も小さい順に並べ、同じ順位どうしを組にする", "数直線の区間ごとに通る人数の下限（左側の家の数と学校の数の差）をちょうど達成するので最小"], "author": "ai-assisted", "date": "2026-12-10", "article": "https://niwatori-techlab.com/articles/algo-004-sort/", "libs": [], "path": "problems/typical90/typical90_n.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/typical90/typical90_n.cpp", "code": "#include <algorithm>\n#include <cstdlib>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    vector<long long> A(N), B(N);\n    for (int i = 0; i < N; i++) cin >> A[i];\n    for (int i = 0; i < N; i++) cin >> B[i];\n\n    sort(A.begin(), A.end());   // 家の位置を小さい順に\n    sort(B.begin(), B.end());   // 学校の位置を小さい順に\n\n    long long total = 0;\n    for (int i = 0; i < N; i++) {\n        total += abs(A[i] - B[i]);  // 小さい順で同じ順位どうしを組にする\n    }\n    cout << total << endl;\n    return 0;\n}\n"}, {"id": "typical90_p", "contest": "typical90", "title": "典型90 016 - Minimum Coins（★3）", "url": "https://atcoder.jp/contests/typical90/tasks/typical90_p", "difficulty": null, "tags": ["全探索", "計算量", "整数"], "idea": ["A 円と B 円の枚数を決めると、残りを C 円で払えるかは割り切れるかで分かる", "合計 9999 枚以下なので a + b <= 9999 の範囲だけ試す。残りが負になったら break"], "author": "ai-assisted", "date": "2026-12-08", "article": "https://niwatori-techlab.com/articles/algo-002-brute-force/", "libs": [], "path": "problems/typical90/typical90_p.cpp", "github": "https://github.com/ys-dirard/atcoder-solutions/blob/main/problems/typical90/typical90_p.cpp", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long N, A, B, C;\n    cin >> N >> A >> B >> C;\n    long long best = 9999;  // 9999 枚以下で払えることが保証されている\n    for (long long a = 0; a <= 9999; a++) {\n        for (long long b = 0; a + b <= 9999; b++) {\n            long long rest = N - a * A - b * B;  // C 円硬貨で払う残り\n            if (rest < 0) break;                 // b を増やすと rest は減る一方\n            if (rest % C == 0) {\n                long long total = a + b + rest / C;\n                if (total < best) best = total;\n            }\n        }\n    }\n    cout << best << endl;\n    return 0;\n}\n"}], "library": [{"path": "util/argsort.hpp", "title": "argsort：値の順に並べた添字", "tags": ["ソート"], "usage": ["vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）", "vector<int> idx = argsort(A, greater<>());    // 大きい順", "vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で"], "complexity": "O(N log N)", "verified": ["abc323_b", "abc448_c"], "author": "ai-assisted", "deps": [], "code": "// @title argsort：値の順に並べた添字\n// @tags ソート\n// @usage vector<int> idx = argsort(A);                 // A[idx[0]] <= A[idx[1]] <= ...（同じ値は添字の小さい順）\n// @usage vector<int> idx = argsort(A, greater<>());    // 大きい順\n// @usage vector<int> idx = argsort(N, [&](int i, int j) { return win[i] > win[j]; });  // 添字 0..N-1 を好きな基準で\n// @complexity O(N log N)\n// @verified abc323_b abc448_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n// 添字 0, 1, ..., n-1 を、cmp(i, j) が true なら i を前に置く順に並べる。\n// 同じ順位どうしは添字の小さい順（stable_sort を使う）。\ntemplate <class Compare>\nstd::vector<int> argsort(int n, Compare cmp) {\n    std::vector<int> idx(n);\n    std::iota(idx.begin(), idx.end(), 0);\n    std::stable_sort(idx.begin(), idx.end(), cmp);\n    return idx;\n}\n\n// 配列 a の値の順に並べた添字。比較は値どうしの less（既定）か、渡した比較関数。\ntemplate <class T, class Less = std::less<>>\nstd::vector<int> argsort(const std::vector<T>& a, Less less = Less()) {\n    return argsort((int)a.size(), [&](int i, int j) { return less(a[i], a[j]); });\n}\n// c2\n", "github": "https://github.com/ys-dirard/kyopro-library/blob/main/lib/util/argsort.hpp"}, {"path": "util/base.hpp", "title": "基本の型と chmin / chmax", "tags": ["基本"], "usage": ["chmin(best, x);  // best より x が小さければ best = x にして true を返す", "chmax(best, x);  // best より x が大きければ best = x にして true を返す"], "complexity": "O(1)", "verified": ["abc361_c"], "author": "ai-assisted", "deps": [], "code": "// @title 基本の型と chmin / chmax\n// @tags 基本\n// @usage chmin(best, x);  // best より x が小さければ best = x にして true を返す\n// @usage chmax(best, x);  // best より x が大きければ best = x にして true を返す\n// @complexity O(1)\n// @verified abc361_c\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\nusing ll = long long;\n\n// a より b が小さいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmin(T& a, const U& b) {\n    if (b < a) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n\n// a より b が大きいとき a を b に書き換えて true を返す\ntemplate <class T, class U>\nbool chmax(T& a, const U& b) {\n    if (a < b) {\n        a = b;\n        return true;\n    }\n    return false;\n}\n", "github": "https://github.com/ys-dirard/kyopro-library/blob/main/lib/util/base.hpp"}, {"path": "util/debug.hpp", "title": "debug：手元でだけ値を表示する", "tags": ["基本", "デバッグ"], "usage": ["debug(x, v);  // 手元（-DLOCAL 付きでコンパイル）では標準エラーに「x = 3, v = [1, 2]」と出す。提出時は何もしない"], "complexity": "表示する要素数に比例", "verified": [], "author": "ai-assisted", "deps": [], "code": "// @title debug：手元でだけ値を表示する\n// @tags 基本, デバッグ\n// @usage debug(x, v);  // 手元（-DLOCAL 付きでコンパイル）では標準エラーに「x = 3, v = [1, 2]」と出す。提出時は何もしない\n// @complexity 表示する要素数に比例\n// @verified\n// @author ai-assisted\n#pragma once\n#include <bits/stdc++.h>\n\n#ifdef LOCAL\nnamespace debug_detail {\ntemplate <class T>\nvoid print(const T& x);\n\ninline void print(const std::string& s) { std::cerr << '\"' << s << '\"'; }\ninline void print(const char* s) { std::cerr << '\"' << s << '\"'; }\ninline void print(char c) { std::cerr << '\\'' << c << '\\''; }\ninline void print(bool b) { std::cerr << (b ? \"true\" : \"false\"); }\n\ntemplate <class A, class B>\nvoid print(const std::pair<A, B>& p) {\n    std::cerr << '(';\n    print(p.first);\n    std::cerr << \", \";\n    print(p.second);\n    std::cerr << ')';\n}\n\ntemplate <class T>\nvoid print(const T& x) {\n    if constexpr (requires { std::begin(x); std::end(x); }) {\n        std::cerr << '[';\n        bool first = true;\n        for (const auto& e : x) {\n            if (!first) std::cerr << \", \";\n            first = false;\n            print(e);\n        }\n        std::cerr << ']';\n    } else {\n        std::cerr << x;\n    }\n}\n\ninline void show(const char*) { std::cerr << std::endl; }\n\ntemplate <class H, class... T>\nvoid show(const char* names, const H& h, const T&... t) {\n    const char* comma = names;\n    int depth = 0;\n    while (*comma && !(*comma == ',' && depth == 0)) {\n        if (*comma == '(' || *comma == '[' || *comma == '{' || *comma == '<') depth++;\n        if (*comma == ')' || *comma == ']' || *comma == '}' || *comma == '>') depth--;\n        comma++;\n    }\n    std::cerr.write(names, comma - names) << \" = \";\n    print(h);\n    if (*comma) {\n        std::cerr << \", \";\n        show(comma + 1 + (comma[1] == ' '), t...);\n    } else {\n        std::cerr << std::endl;\n    }\n}\n}  // namespace debug_detail\n#define debug(...) debug_detail::show(#__VA_ARGS__, __VA_ARGS__)\n#else\n#define debug(...) ((void)0)\n#endif\n", "github": "https://github.com/ys-dirard/kyopro-library/blob/main/lib/util/debug.hpp"}]};
+const COLORS = [[400, "灰", "gray"], [800, "茶", "brown"], [1200, "緑", "green"], [1600, "水", "cyan"], [2000, "青", "blue"], [2400, "黄", "yellow"], [2800, "橙", "orange"], [1e9, "赤", "red"]];
+const AUTHOR = { "self": "自分", "ai-assisted": "AI と一緒" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s).normalize("NFKC").toLowerCase();
+const colorOf = (d) => d == null ? ["?", "none"] : COLORS.find(([lim]) => d < lim).slice(1);
+const dot = (d) => `<span class="dot" style="background:var(--c-${colorOf(d)[1]})" title="${d == null ? "難易度不明" : "difficulty " + d}"></span>`;
+
+const state = { tab: "problems", q: "", code: false, colors: new Set(), authors: new Set(), tags: new Set(), sort: "score", sel: null, lib: null };
+
+// ───── 検索（kp find と同じ考え方） ─────
+function tagScore(t, tag) {
+  const info = INDEX.tags[tag] || { aliases: [] };
+  const names = [tag, ...info.aliases].map(norm);
+  if (names.includes(t)) return 10;
+  if (names.some((x) => x.includes(t))) return 6;
+  return 0;
+}
+function score(e, tokens) {
+  let total = 0;
+  for (const t of tokens) {
+    let s = 0;
+    if (norm(e.id) === t || norm(e.contest) === t) s = 8; else if (norm(e.id).startsWith(t)) s = 6;
+    for (const tag of e.tags) s = Math.max(s, tagScore(t, tag));
+    if (norm(e.title).includes(t)) s = Math.max(s, 5);
+    if (e.idea.some((x) => norm(x).includes(t))) s = Math.max(s, 4);
+    if (e.libs.some((x) => norm(x).includes(t))) s = Math.max(s, 4);
+    if (state.code && norm(e.code).includes(t)) s = Math.max(s, 1);
+    if (!s) return 0;
+    total += s;
+  }
+  return total || 0.5;
+}
+function filtered() {
+  const tokens = state.q.split(/\s+/).map(norm).filter(Boolean);
+  const out = [];
+  for (const e of INDEX.problems) {
+    if (state.colors.size && !state.colors.has(colorOf(e.difficulty)[0])) continue;
+    if (state.authors.size && !state.authors.has(e.author || "?")) continue;
+    if ([...state.tags].some((t) => !e.tags.includes(t))) continue;
+    const s = tokens.length ? score(e, tokens) : 0.5;
+    if (!s) continue;
+    out.push([s, e]);
+  }
+  const d = (e) => e.difficulty ?? 1e9;
+  const sorters = {
+    score: (a, b) => b[0] - a[0] || d(a[1]) - d(b[1]),
+    new: (a, b) => (b[1].date || "").localeCompare(a[1].date || "") || a[1].id.localeCompare(b[1].id),
+    easy: (a, b) => d(a[1]) - d(b[1]),
+    hard: (a, b) => (b[1].difficulty ?? -1) - (a[1].difficulty ?? -1),
+    contest: (a, b) => a[1].id.localeCompare(b[1].id, "ja", { numeric: true }),
+  };
+  out.sort(sorters[state.sort]);
+  return out.map((x) => x[1]);
+}
+function highlight(text) {
+  const tokens = state.q.split(/\s+/).filter(Boolean);
+  let h = esc(text);
+  for (const t of tokens) {
+    const re = new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    h = h.replace(re, (m) => `<mark>${m}</mark>`);
+  }
+  return h;
+}
+
+// ───── コードの色付け（簡易） ─────
+const KW = new Set("auto bool break case char class const constexpr continue default delete do double else enum explicit false for if inline int long namespace new nullptr operator private public return short signed sizeof static struct switch template this true typedef typename unsigned using virtual void while".split(" "));
+const TY = new Set("vector string pair map set multiset unordered_map unordered_set queue deque stack priority_queue array tuple ll size_t".split(" "));
+function hl(code) {
+  return code.split("\n").map((line) => {
+    if (/^\s*#/.test(line)) return `<span class="l"><span class="p">${esc(line)}</span></span>`;
+    let out = "", i = 0;
+    while (i < line.length) {
+      const rest = line.slice(i);
+      let m;
+      if (rest.startsWith("//")) { out += `<span class="c">${esc(rest)}</span>`; break; }
+      if ((m = rest.match(/^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'/))) { out += `<span class="s">${esc(m[0])}</span>`; i += m[0].length; continue; }
+      if ((m = rest.match(/^\d[\d.eE']*[uUlLfF]*/))) { out += `<span class="nu">${esc(m[0])}</span>`; i += m[0].length; continue; }
+      if ((m = rest.match(/^[A-Za-z_]\w*/))) {
+        const w = m[0];
+        out += KW.has(w) ? `<span class="k">${w}</span>` : TY.has(w) ? `<span class="ty">${w}</span>` : esc(w);
+        i += w.length; continue;
+      }
+      out += esc(line[i]); i++;
+    }
+    return `<span class="l">${out}</span>`;
+  }).join("");
+}
+
+// ───── 似た問題 ─────
+function similar(base) {
+  const bt = new Set(base.tags), bl = new Set(base.libs.filter((x) => !/util\/(base|debug)\.hpp/.test(x)));
+  const res = [];
+  for (const e of INDEX.problems) {
+    if (e.id === base.id) continue;
+    const et = new Set(e.tags);
+    const uni = new Set([...bt, ...et]);
+    let j = uni.size ? [...bt].filter((t) => et.has(t)).length / uni.size : 0;
+    if (e.libs.some((x) => bl.has(x))) j += 0.2;
+    if (j > 0) res.push([j, e]);
+  }
+  return res.sort((a, b) => b[0] - a[0]).slice(0, 6);
+}
+
+// ───── 描画 ─────
+function renderFilters() {
+  const counts = {};
+  for (const e of INDEX.problems) { const c = colorOf(e.difficulty)[0]; counts[c] = (counts[c] || 0) + 1; }
+  const fc = $("#f-color");
+  fc.querySelectorAll(".chip").forEach((x) => x.remove());
+  for (const [, name, key] of [...COLORS, [0, "?", "none"]]) {
+    if (!counts[name]) continue;
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("aria-pressed", state.colors.has(name));
+    b.innerHTML = `<span class="dot" style="background:var(--c-${key})"></span>${name === "?" ? "不明" : name}<span class="n">${counts[name]}</span>`;
+    b.onclick = () => { toggle(state.colors, name); update(); };
+    fc.append(b);
+  }
+  const fa = $("#f-author");
+  fa.querySelectorAll(".chip").forEach((x) => x.remove());
+  const ac = {};
+  for (const e of INDEX.problems) ac[e.author || "?"] = (ac[e.author || "?"] || 0) + 1;
+  for (const a of Object.keys(ac)) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("aria-pressed", state.authors.has(a));
+    b.innerHTML = `${AUTHOR[a] || a}<span class="n">${ac[a]}</span>`;
+    b.onclick = () => { toggle(state.authors, a); update(); };
+    fa.append(b);
+  }
+  const tc = {};
+  for (const e of INDEX.problems) for (const t of e.tags) tc[t] = (tc[t] || 0) + 1;
+  const byCat = {};
+  for (const [name, info] of Object.entries(INDEX.tags)) if (tc[name]) (byCat[info.category] ||= []).push(name);
+  $("#f-tags").innerHTML = Object.entries(byCat).map(([cat, names]) =>
+    `<div class="tagcat"><b>${esc(cat)}</b>${names.map((n) => `<button class="chip" data-tag="${esc(n)}" aria-pressed="${state.tags.has(n)}">${esc(n)}<span class="n">${tc[n]}</span></button>`).join("")}</div>`).join("");
+  $("#f-tags").querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => { toggle(state.tags, b.dataset.tag); update(); });
+}
+function renderActive(n) {
+  const parts = [];
+  if (state.q) parts.push(`「${esc(state.q)}」`);
+  for (const c of state.colors) parts.push(c === "?" ? "難易度不明" : `${c}色`);
+  for (const a of state.authors) parts.push(AUTHOR[a] || a);
+  for (const t of state.tags) parts.push(`#${esc(t)}`);
+  $("#active").innerHTML = `${n} 問` + (parts.length ? `（${parts.join("・")}）<button id="clear">条件を消す</button>` : "");
+  const c = $("#clear");
+  if (c) c.onclick = () => { state.q = ""; $("#q").value = ""; state.colors.clear(); state.authors.clear(); state.tags.clear(); update(); };
+}
+function card(e) {
+  const tags = e.tags.map((t) => `<span class="tg">${highlight(t)}</span>`).join("") + (e.author === "ai-assisted" ? `<span class="tg ai">AI と一緒</span>` : "");
+  return `<button class="card${state.sel === e.id ? " sel" : ""}" data-id="${esc(e.id)}">
+    <div class="t">${dot(e.difficulty)}<span>${highlight(e.title)}</span></div>
+    ${e.idea.length ? `<div class="idea">${highlight(e.idea.join(" ／ "))}</div>` : ""}
+    <div class="tags">${tags}</div></button>`;
+}
+function renderList() {
+  const items = filtered();
+  renderActive(items.length);
+  const list = $("#list");
+  list.innerHTML = items.length ? items.map(card).join("") : `<div class="empty">見つかりませんでした。別の言葉（タグの別名でも探せます）か、「コードも」で試してください。</div>`;
+  list.querySelectorAll(".card").forEach((b) => b.onclick = () => select(b.dataset.id, true));
+  if (!state.sel || !items.some((e) => e.id === state.sel)) state.sel = items[0]?.id || null;
+  renderDetail(false);
+  return items;
+}
+function renderDetail(open) {
+  const box = $("#detail");
+  const e = INDEX.problems.find((x) => x.id === state.sel);
+  document.querySelectorAll("#list .card").forEach((c) => c.classList.toggle("sel", c.dataset.id === state.sel));
+  if (!e) { box.innerHTML = `<div class="empty">左の一覧から問題を選んでください。</div>`; box.classList.remove("open"); return; }
+  const d = e.difficulty;
+  const sims = similar(e);
+  box.innerHTML = `
+    <button class="btn back" id="back">← 一覧に戻る</button>
+    <h2>${dot(d)}${esc(e.title)}</h2>
+    <div class="meta"><span>${esc(e.id)}</span><span>難易度 ${d == null ? "不明" : `${d}（${colorOf(d)[0]}）`}</span>${e.date ? `<span>${esc(e.date)}</span>` : ""}<span>${esc(AUTHOR[e.author] || e.author || "")}</span></div>
+    <div class="btns">
+      <a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">問題ページ</a>
+      ${e.article ? `<a class="btn" href="${esc(e.article)}" target="_blank" rel="noopener">解説記事</a>` : ""}
+      <a class="btn" href="${esc(e.github)}" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn" id="copycode">コードをコピー</button>
+    </div>
+    ${e.author === "ai-assisted" ? `<div class="warn">生成 AI と一緒に書いたコードです。コンテスト中に流用するときは、提出するコードにこのファイルの URL を書いてください（AtCoder 生成 AI 対策ルール）。<div class="btns"><button class="btn" id="copyurl">URL をコメントとしてコピー</button></div></div>` : ""}
+    ${e.tags.length ? `<div class="section"><h3>タグ</h3><div class="tags">${e.tags.map((t) => `<button class="chip" data-tag="${esc(t)}">${esc(t)}</button>`).join(" ")}</div></div>` : ""}
+    ${e.idea.length ? `<div class="section"><h3>要点</h3><ul class="idea-list">${e.idea.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${e.libs.length ? `<div class="section"><h3>使ったライブラリ</h3>${e.libs.map((l) => `<button class="chip" data-lib="${esc(l)}">${esc(l)}</button>`).join(" ")}</div>` : ""}
+    ${sims.length ? `<div class="section"><h3>似た問題（タグが近い順）</h3><div class="sim">${sims.map(([s, x]) => `<button data-id="${esc(x.id)}">${dot(x.difficulty)}<span>${esc(x.title)}</span><span class="score">${s.toFixed(2)}</span></button>`).join("")}</div></div>` : ""}
+    <div class="section"><h3>コード</h3><pre class="code">${hl(e.code.replace(/\n$/, ""))}</pre></div>`;
+  box.querySelector("#back").onclick = () => box.classList.remove("open");
+  box.querySelector("#copycode").onclick = () => copy(e.code, "コードをコピーしました");
+  const cu = box.querySelector("#copyurl");
+  if (cu) cu.onclick = () => copy(`// 参考: ${e.github}\n`, "URL のコメントをコピーしました");
+  box.querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => { state.tags = new Set([b.dataset.tag]); state.q = ""; $("#q").value = ""; update(); });
+  box.querySelectorAll(".sim [data-id]").forEach((b) => b.onclick = () => select(b.dataset.id, true));
+  box.querySelectorAll("[data-lib]").forEach((b) => b.onclick = () => { state.lib = b.dataset.lib; setTab("library"); });
+  box.scrollTop = 0;
+  if (open) box.classList.add("open");
+}
+function select(id, open) {
+  state.sel = id;
+  if (!document.querySelector(`#list .card[data-id="${CSS.escape(id)}"]`)) { state.colors.clear(); state.authors.clear(); state.tags.clear(); state.q = ""; $("#q").value = ""; renderFilters(); renderList(); }
+  renderDetail(open);
+  writeHash();
+}
+function renderMap() {
+  const probs = INDEX.problems;
+  const cc = {};
+  for (const e of probs) { const c = colorOf(e.difficulty)[0]; cc[c] = (cc[c] || 0) + 1; }
+  const cols = [...COLORS.map((x) => [x[1], x[2]]), ["?", "none"]].filter(([n]) => cc[n]);
+  $("#stats").innerHTML = `<div class="stat"><b>${probs.length}</b>問</div>` + cols.map(([n, k]) => `<div class="stat"><span class="dot" style="background:var(--c-${k})"></span>${n === "?" ? "不明" : n}<b>${cc[n]}</b></div>`).join("") +
+    `<div class="stat">ライブラリ<b>${INDEX.library.length}</b></div>`;
+  const tc = {};
+  for (const e of probs) for (const t of e.tags) tc[t] = (tc[t] || 0) + 1;
+  const cell = {};
+  for (const e of probs) for (const t of e.tags) { const key = t + "|" + colorOf(e.difficulty)[0]; cell[key] = (cell[key] || 0) + 1; }
+  const max = Math.max(1, ...Object.values(cell));
+  const byCat = {};
+  for (const [name, info] of Object.entries(INDEX.tags)) if (tc[name]) (byCat[info.category] ||= []).push(name);
+  let h = `<table><thead><tr><th></th>${cols.map(([n, k]) => `<th><span class="dot" style="background:var(--c-${k})"></span> ${n === "?" ? "不明" : n}</th>`).join("")}<th>計</th></tr></thead><tbody>`;
+  for (const [cat, names] of Object.entries(byCat)) {
+    h += `<tr><th class="cat" colspan="${cols.length + 2}">${esc(cat)}</th></tr>`;
+    for (const n of names.sort((a, b) => tc[b] - tc[a])) {
+      h += `<tr><td class="name">${esc(n)}</td>`;
+      for (const [c, k] of cols) {
+        const v = cell[n + "|" + c] || 0;
+        const a = v ? 18 + Math.round(62 * v / max) : 0;
+        h += `<td class="cell${v ? "" : " zero"}" data-tag="${esc(n)}" data-color="${c}" style="${v ? `background:color-mix(in srgb, var(--c-${k}) ${a}%, transparent)` : ""}">${v || ""}</td>`;
+      }
+      h += `<td class="name" style="color:var(--muted)">${tc[n]}</td></tr>`;
+    }
+  }
+  $("#heat").innerHTML = h + "</tbody></table>";
+  $("#heat").querySelectorAll("td.cell:not(.zero)").forEach((td) => td.onclick = () => {
+    state.tags = new Set([td.dataset.tag]); state.colors = new Set([td.dataset.color]); state.q = ""; $("#q").value = ""; setTab("problems");
+  });
+}
+function renderLibrary() {
+  const tokens = state.q.split(/\s+/).map(norm).filter(Boolean);
+  const items = INDEX.library.filter((it) => tokens.every((t) => norm([it.path, it.title, it.tags.join(" "), it.usage.join(" "), state.code ? it.code : ""].join(" ")).includes(t)));
+  $("#liblist").innerHTML = items.length ? items.map((it) => `<button class="card libcard${state.lib === it.path ? " sel" : ""}" data-path="${esc(it.path)}">
+      <div class="t"><span>${highlight(it.title)}</span><span class="id">${esc(it.path)}</span></div>
+      ${it.usage.length ? `<div class="usage">${esc(it.usage[0])}</div>` : ""}
+      <div class="tags">${it.tags.map((t) => `<span class="tg">${esc(t)}</span>`).join("")}${it.author === "ai-assisted" ? `<span class="tg ai">AI と一緒</span>` : ""}</div></button>`).join("")
+    : `<div class="empty">ライブラリが見つかりません。</div>`;
+  $("#liblist").querySelectorAll(".card").forEach((b) => b.onclick = () => { state.lib = b.dataset.path; renderLibrary(); $("#libdetail").classList.add("open"); writeHash(); });
+  if (!state.lib || !items.some((x) => x.path === state.lib)) state.lib = items[0]?.path || null;
+  const it = INDEX.library.find((x) => x.path === state.lib);
+  const box = $("#libdetail");
+  if (!it) { box.innerHTML = ""; return; }
+  const usedBy = INDEX.problems.filter((e) => e.libs.includes(it.path));
+  const verified = it.verified.map((id) => INDEX.problems.find((e) => e.id === id) || { id, title: id, difficulty: null, missing: true });
+  box.innerHTML = `
+    <button class="btn back" id="libback">← 一覧に戻る</button>
+    <h2>${esc(it.title)}</h2>
+    <div class="meta"><span>${esc(it.path)}</span><span>計算量 ${esc(it.complexity || "—")}</span><span>${esc(AUTHOR[it.author] || it.author || "")}</span></div>
+    <div class="btns"><a class="btn" href="${esc(it.github)}" target="_blank" rel="noopener">GitHub</a><button class="btn" id="copyinc">#include をコピー</button></div>
+    ${it.usage.length ? `<div class="section"><h3>使い方</h3>${it.usage.map((u) => `<div class="usage">${esc(u)}</div>`).join("")}</div>` : ""}
+    ${verified.length ? `<div class="section"><h3>確かめた問題</h3><div class="sim">${verified.map((e) => `<button data-id="${esc(e.id)}" ${e.missing ? "disabled" : ""}>${dot(e.difficulty)}<span>${esc(e.title)}</span></button>`).join("")}</div></div>` : ""}
+    ${usedBy.length ? `<div class="section"><h3>使っている解答（${usedBy.length}）</h3><div class="sim">${usedBy.slice(0, 20).map((e) => `<button data-id="${esc(e.id)}">${dot(e.difficulty)}<span>${esc(e.title)}</span></button>`).join("")}</div></div>` : ""}
+    <div class="section"><h3>コード</h3><pre class="code">${hl(it.code.replace(/\n$/, ""))}</pre></div>`;
+  box.querySelector("#libback").onclick = () => box.classList.remove("open");
+  box.querySelector("#copyinc").onclick = () => copy(`#include "${it.path}"\n`, "#include をコピーしました");
+  box.querySelectorAll(".sim [data-id]").forEach((b) => b.onclick = () => { setTab("problems"); select(b.dataset.id, true); });
+}
+
+// ───── 状態の管理 ─────
+function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
+  for (const v of ["problems", "map", "library"]) $("#view-" + v).hidden = v !== t;
+  update();
+}
+function update() {
+  if (state.tab === "problems") { renderFilters(); renderList(); if (state.tags.size) $("#tagbox").open = true; }
+  if (state.tab === "map") renderMap();
+  if (state.tab === "library") renderLibrary();
+  writeHash();
+}
+function writeHash() {
+  const p = new URLSearchParams();
+  if (state.tab !== "problems") p.set("tab", state.tab);
+  if (state.q) p.set("q", state.q);
+  if (state.code) p.set("code", "1");
+  if (state.colors.size) p.set("color", [...state.colors].join(","));
+  if (state.authors.size) p.set("author", [...state.authors].join(","));
+  if (state.tags.size) p.set("tag", [...state.tags].join(","));
+  if (state.sort !== "score") p.set("sort", state.sort);
+  if (state.sel) p.set("id", state.sel);
+  if (state.lib && state.tab === "library") p.set("lib", state.lib);
+  history.replaceState(null, "", "#" + p.toString());
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.tab = p.get("tab") || "problems";
+  state.q = p.get("q") || "";
+  state.code = p.get("code") === "1";
+  state.colors = new Set((p.get("color") || "").split(",").filter(Boolean));
+  state.authors = new Set((p.get("author") || "").split(",").filter(Boolean));
+  state.tags = new Set((p.get("tag") || "").split(",").filter(Boolean));
+  state.sort = p.get("sort") || "score";
+  state.sel = p.get("id");
+  state.lib = p.get("lib");
+  $("#q").value = state.q; $("#incode").checked = state.code; $("#sort").value = state.sort;
+}
+let toastTimer;
+function copy(text, msg) {
+  const done = () => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback() { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+}
+
+// ───── 操作 ─────
+let qTimer;
+$("#q").addEventListener("input", (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); update(); }, 80); });
+$("#incode").addEventListener("change", (ev) => { state.code = ev.target.checked; update(); });
+$("#sort").addEventListener("change", (ev) => { state.sort = ev.target.value; update(); });
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => setTab(b.dataset.tab));
+document.addEventListener("keydown", (ev) => {
+  const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
+  if (ev.key === "/" && !typing) { ev.preventDefault(); $("#q").focus(); $("#q").select(); return; }
+  if (ev.key === "Escape") { if (typing) document.activeElement.blur(); document.querySelectorAll(".detail.open").forEach((d) => d.classList.remove("open")); return; }
+  if (state.tab !== "problems") return;
+  if (["ArrowDown", "ArrowUp", "j", "k"].includes(ev.key) && (!typing || ev.key.startsWith("Arrow"))) {
+    const ids = [...document.querySelectorAll("#list .card")].map((c) => c.dataset.id);
+    if (!ids.length) return;
+    ev.preventDefault();
+    const i = ids.indexOf(state.sel);
+    const ni = ev.key === "ArrowDown" || ev.key === "j" ? Math.min(ids.length - 1, i + 1) : Math.max(0, i - 1);
+    state.sel = ids[ni]; renderDetail(false); writeHash();
+    document.querySelector(`#list .card[data-id="${CSS.escape(state.sel)}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+  if (ev.key === "Enter" && typing && document.activeElement.id === "q") { document.activeElement.blur(); }
+});
+$("#count").textContent = `${INDEX.problems.length} 問・${INDEX.generated.slice(0, 10)} 更新`;
+readHash();
+setTab(state.tab);
+</script>
+</body>
+</html>

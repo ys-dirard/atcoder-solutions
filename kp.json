@@ -1,0 +1,7 @@
+{
+  "library_path": "../kyopro-library",
+  "library_url": "https://github.com/ys-dirard/kyopro-library",
+  "solutions_url": "https://github.com/ys-dirard/atcoder-solutions",
+  "cxx_std": "gnu++23",
+  "time_limit_sec": 2.0
+}

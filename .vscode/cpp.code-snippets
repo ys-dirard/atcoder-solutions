@@ -1,0 +1,33 @@
+{
+  // AI ではない、決まった形のスニペット（Tab で展開）
+  "for ループ": {
+    "prefix": "rep",
+    "body": ["for (int ${1:i} = 0; ${1:i} < ${2:N}; ${1:i}++) {", "\t$0", "}"],
+    "description": "0 から N-1 まで"
+  },
+  "配列を読む": {
+    "prefix": "vin",
+    "body": ["vector<${1:long long}> ${2:A}(${3:N});", "for (auto& x : ${2:A}) cin >> x;"],
+    "description": "長さ N の配列を読む"
+  },
+  "Yes / No": {
+    "prefix": "yn",
+    "body": ["cout << (${1:ok} ? \"Yes\" : \"No\") << '\\n';"],
+    "description": "条件で Yes か No を出す"
+  },
+  "全部を出力": {
+    "prefix": "vout",
+    "body": ["for (int i = 0; i < (int)${1:A}.size(); i++) cout << ${1:A}[i] << (i + 1 < (int)${1:A}.size() ? ' ' : '\\n');"],
+    "description": "空白区切りで 1 行に出力"
+  },
+  "小数を出力": {
+    "prefix": "fout",
+    "body": ["cout << fixed << setprecision(10) << ${1:ans} << '\\n';"],
+    "description": "小数点以下 10 けたで出力"
+  },
+  "ライブラリを使う": {
+    "prefix": "inc",
+    "body": ["#include \"${1:util/base.hpp}\""],
+    "description": "自作ライブラリを include する（kp copy で展開される）"
+  }
+}
