@@ -4,13 +4,27 @@
 self="$0"
 real="$(readlink -f "$self" 2>/dev/null || realpath "$self" 2>/dev/null || echo "$self")"
 here="$(cd "$(dirname "$real")" && pwd)"
+
+# conda や pyenv が設定した変数が残っていると、別の Python まで起動に失敗することがある。
+# kp は標準ライブラリしか使わないので外しておく（この端末のほかの設定には影響しない）
+unset PYTHONHOME PYTHONPATH
+
+tried=""
 for py in "${KP_PYTHON:-}" /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 python3; do
     [ -n "$py" ] || continue
-    command -v "$py" >/dev/null 2>&1 || continue
-    # サブシェルで試すと、壊れた python が落ちたときの「Abort trap」なども表示されない
-    if ( "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' ) >/dev/null 2>&1; then
+    if ! command -v "$py" >/dev/null 2>&1; then
+        tried="$tried
+  $py: ありません"
+        continue
+    fi
+    # サブシェルの中で試す（壊れた python が落ちたときのメッセージも結果として受け取る）
+    out="$( ( "$py" -c 'import sys; print(sys.version.split()[0]); sys.exit(0 if sys.version_info >= (3, 9) else 1)'; exit $? ) 2>&1 )"
+    if [ $? -eq 0 ]; then
         exec "$py" "$here/tools/kp.py" "$@"
     fi
+    tried="$tried
+  $py: $(printf '%s' "$out" | head -n 1)"
 done
-echo "kp: 動く Python 3.9 以上が見つかりません（Mac は brew install python、Ubuntu は sudo apt install python3）。KP_PYTHON=/path/to/python3 で指定もできます。" >&2
+echo "kp: 動く Python 3.9 以上が見つかりません。試した結果:$tried" >&2
+echo "Mac は brew install python、Ubuntu は sudo apt install python3 で入ります。KP_PYTHON=/path/to/python3 で指定もできます。" >&2
 exit 1
