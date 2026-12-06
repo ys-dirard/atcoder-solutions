@@ -58,16 +58,16 @@ def load_tags() -> dict:
 # ───────── 解答ファイルを読む ─────────
 def parse_solution(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
-    meta: dict = {"idea": [], "tags": []}
+    meta: dict = {"idea": [], "summary": [], "tags": []}
     code_lines = []
     in_header = True
     for line in text.splitlines():
         m = META.match(line) if in_header else None
         if m:
             key, val = m.group(1), m.group(2).strip()
-            if key == "idea":
+            if key in ("idea", "summary"):
                 if val:
-                    meta["idea"].append(val)
+                    meta[key].append(val)
             elif key == "tags":
                 meta["tags"] = [t.strip() for t in val.split(",") if t.strip()]
             else:
@@ -94,6 +94,7 @@ def parse_solution(path: Path) -> dict:
         "url": meta.get("problem") or f"https://atcoder.jp/contests/{contest}/tasks/{task_id}",
         "difficulty": int(diff) if re.fullmatch(r"-?\d+", diff) else None,
         "tags": meta["tags"],
+        "summary": meta["summary"],
         "idea": meta["idea"],
         "author": meta.get("author", ""),
         "date": meta.get("date", ""),
@@ -177,6 +178,8 @@ def search(index: dict, query: str, include_code: bool = False) -> list:
                 s = max(s, tag_matches(t, tag, tags))
             if t in norm(e["title"]):
                 s = max(s, 5)
+            if any(t in norm(x) for x in e["summary"]):
+                s = max(s, 4)
             if any(t in norm(x) for x in e["idea"]):
                 s = max(s, 4)
             if any(t in norm(x) for x in e["libs"]):
@@ -235,7 +238,7 @@ def write_markdown(index: dict) -> None:
             lines.append("")
             for p in ps:
                 d = "" if p["difficulty"] is None else f" {p['difficulty']}"
-                lines.append(f"- [{p['title']}]({p['path']})〔{color_of(p['difficulty'])}{d}〕 {' '.join(p['idea'])[:80]}")
+                lines.append(f"- [{p['title']}]({p['path']})〔{color_of(p['difficulty'])}{d}〕 {' '.join(p['summary'] or p['idea'])[:90]}")
             lines.append("")
     lines += ["## コンテストごと", ""]
     for contest in sorted({p["contest"] for p in probs}):
@@ -280,6 +283,9 @@ def build(fetch_difficulty: bool = False, quiet: bool = False) -> dict:
         missing = [p["id"] for p in problems if not p["tags"]]
         if missing:
             print("タグが空の問題: " + "、".join(missing))
+        nosum = [p["id"] for p in problems if not p["summary"]]
+        if nosum:
+            print("概要（@summary）が空の問題: " + "、".join(nosum))
     return index
 
 

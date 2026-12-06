@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc308/tasks/abc308_c
 // @title ABC308 C - Standings
+// @summary N 人がコインを投げ、人 i は表 A_i 回・裏 B_i 回だった
+// @summary 成功率 A_i / (A_i + B_i) の高い順（同じなら番号の小さい順）に番号を出力する
+// @summary N ≤ 2×10^5、A_i, B_i ≤ 10^9
 // @difficulty 605
 // @tags ソート, 整数
 // @idea 成功率は double だと 19 桁目で区別できない

@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc478/tasks/abc478_b
 // @title ABC478 B - Topping
+// @summary 価格 i・嬉しさ W_i のトッピングが N 種類ある
+// @summary 価格の合計が V 以下になるよう相異なる 3 種類を選ぶとき、嬉しさの合計の最大値を答える
+// @summary N ≤ 100
 // @difficulty 90
 // @tags 全探索
 // @idea 価格が i のトッピングは i 円。i<j<k の 3 つを全部試し、価格の合計が V 以下のものの嬉しさの最大

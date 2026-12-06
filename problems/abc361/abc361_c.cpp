@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc361/tasks/abc361_c
 // @title ABC361 C - Make Them Narrow
+// @summary 長さ N の数列 A から、ちょうど K 個を消す
+// @summary 残った要素の（最大値）−（最小値）の最小値を答える
+// @summary N ≤ 2×10^5、A_i ≤ 10^9
 // @difficulty 342
 // @tags ソート, 全探索, 区間
 // @idea 最大と最小は並び順によらないので並べ替えてよい

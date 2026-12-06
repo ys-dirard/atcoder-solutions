@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/typical90/tasks/typical90_p
 // @title 典型90 016 - Minimum Coins（★3）
+// @summary A 円・B 円・C 円の硬貨でちょうど N 円を払うとき、使う枚数の最小値を答える
+// @summary A, B, C, N ≤ 10^9。9999 枚以下で払えることが保証されている
 // @difficulty
 // @tags 全探索, 計算量, 整数
 // @idea A 円と B 円の枚数を決めると、残りを C 円で払えるかは割り切れるかで分かる

@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_b
 // @title 鉄則本 A02 - Linear Search
+// @summary N 個の整数 A の中に整数 X があるかを判定し、Yes か No を出力する
+// @summary N ≤ 100、値は 100 以下
 // @difficulty
 // @tags 全探索, 配列
 // @idea 配列を前から順に見て、X と等しい要素が 1 つでもあるかを調べる

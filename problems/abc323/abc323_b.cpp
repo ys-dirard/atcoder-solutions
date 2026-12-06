@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc323/tasks/abc323_b
 // @title ABC323 B - Round-Robin Tournament
+// @summary N 人の総当たり戦の結果が o / x の表で与えられる
+// @summary 勝ち数の多い順（同じなら番号の小さい順）に番号を出力する
+// @summary N ≤ 100
 // @difficulty 75
 // @tags ソート
 // @idea 勝ち数を数え、番号の配列を比較関数で並べる

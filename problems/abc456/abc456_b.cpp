@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/abc456/tasks/abc456_b
 // @title ABC456 B - 456
+// @summary 各面に 1〜6 の数が書かれた 6 面のサイコロが 3 個ある（同じ数の面があってもよい）
+// @summary 3 個を振って 4, 5, 6 が 1 つずつ出る確率を答える
 // @difficulty 96
 // @tags 全探索, ソート, 確率
 // @idea 出方 216 通りを全部数える

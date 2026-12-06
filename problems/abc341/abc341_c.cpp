@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc341/tasks/abc341_c
 // @title ABC341 C - Takahashi Gets Lost
+// @summary 陸（.）と海（#）のグリッドで、外周はすべて海
+// @summary L・R・U・D の移動手順 T をたどった経路がすべて陸だったとき、今いるマスとしてあり得るものの個数を答える
+// @summary H, W, N ≤ 500
 // @difficulty 406
 // @tags シミュレーション, 全探索, 2 次元配列
 // @idea 陸のマスすべてを出発点として試し、手順どおりに動かして一度も海に入らないものを数える

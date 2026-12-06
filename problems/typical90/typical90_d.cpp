@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/typical90/tasks/typical90_d
 // @title 典型90 004 - Cross Sum（★2）
+// @summary H × W のマス目の各マスについて、同じ行または同じ列にあるマス（自分を含む）の数の合計を答える
+// @summary H, W ≤ 2000
 // @difficulty
 // @tags 2 次元配列, 計算量
 // @idea 行の合計と列の合計を先に作っておく

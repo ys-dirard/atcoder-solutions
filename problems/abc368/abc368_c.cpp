@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc368/tasks/abc368_c
 // @title ABC368 C - Triple Attack
+// @summary 体力 H_i の敵が N 人並んでいる。T を 1 増やして先頭の生きている敵を攻撃し、T が 3 の倍数なら 3、そうでなければ 1 減らす
+// @summary 全員の体力が 0 以下になったときの T を答える
+// @summary N ≤ 2×10^5、H_i ≤ 10^9
 // @difficulty 368
 // @tags シミュレーション, 整数
 // @idea 連続する 3 回の攻撃では T のうち 1 つが 3 の倍数なので合計 5 減る

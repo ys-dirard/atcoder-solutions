@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc485/tasks/abc485_b
 // @title ABC485 B - Faucets and Drains
+// @summary N 個の蛇口と M 個の排水管のうちちょうど 1 つが詰まっている
+// @summary 「蛇口 i から入れた水が排水管 j から出るか」を o / x の表で与えられるので、詰まっているものを特定する
+// @summary N, M ≤ 100
 // @difficulty 74
 // @tags 2 次元配列, 全探索
 // @idea 行がすべて x なら蛇口、列がすべて x なら排水管が詰まっている

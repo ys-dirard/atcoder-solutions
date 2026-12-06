@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc396/tasks/abc396_c
 // @title ABC396 C - Buy Balls
+// @summary 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある）
+// @summary 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
+// @summary N, M ≤ 2×10^5、|価値| ≤ 10^9
 // @difficulty 291
 // @tags ソート, 全探索, 貪欲
 // @idea 黒の個数 k を全部試す

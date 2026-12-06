@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/abc486/tasks/abc486_a
 // @title ABC486 A - Phonetic Alphabet
+// @summary A・B・C からなる長さ N の文字列 S の各文字を、Alpha・Bravo・Charlie に置き換えて空白区切りで出力する
+// @summary N ≤ 100
 // @difficulty 21
 // @tags 文字列
 // @idea 1 文字ずつ対応する単語に置き換える

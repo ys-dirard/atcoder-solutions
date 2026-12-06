@@ -10,86 +10,86 @@
 
 **全探索**（9）
 
-- [ABC485 B - Faucets and Drains](problems/abc485/abc485_b.cpp)〔灰 74〕 行がすべて x なら蛇口、列がすべて x なら排水管が詰まっている 行ごと・列ごとに全部見て調べる
-- [ABC478 B - Topping](problems/abc478/abc478_b.cpp)〔灰 90〕 価格が i のトッピングは i 円。i<j<k の 3 つを全部試し、価格の合計が V 以下のものの嬉しさの最大
-- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 出方 216 通りを全部数える 3 つの目を並べ替えて (4,5,6) と比べると、順番を気にせず判定できる
-- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 黒の個数 k を全部試す 黒は大きい順に k 個、白は大きい順に k 個まで正のものだけ。k を増やすときは差だけ足す
-- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 最大と最小は並び順によらないので並べ替えてよい 残すのは並べた後の連続した N-K 個。K+1 通りの区間の幅の最小
-- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸のマスすべてを出発点として試し、手順どおりに動かして一度も海に入らないものを数える 外周は海なので、はみ出す前に必ず止まる
-- [鉄則本 A02 - Linear Search](problems/tessoku-book/tessoku_book_b.cpp)〔?〕 配列を前から順に見て、X と等しい要素が 1 つでもあるかを調べる
-- [鉄則本 A05 - Three Cards](problems/tessoku-book/tessoku_book_e.cpp)〔?〕 赤と白を決めると青は K - 赤 - 白 で 1 通りに決まる 3 重ループを 2 重ループにして O(N^2) にする
-- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円と B 円の枚数を決めると、残りを C 円で払えるかは割り切れるかで分かる 合計 9999 枚以下なので a + b <= 9999 の範囲だけ試す。残り
+- [ABC485 B - Faucets and Drains](problems/abc485/abc485_b.cpp)〔灰 74〕 N 個の蛇口と M 個の排水管のうちちょうど 1 つが詰まっている 「蛇口 i から入れた水が排水管 j から出るか」を o / x の表で与えられるので、詰まっているものを特定す
+- [ABC478 B - Topping](problems/abc478/abc478_b.cpp)〔灰 90〕 価格 i・嬉しさ W_i のトッピングが N 種類ある 価格の合計が V 以下になるよう相異なる 3 種類を選ぶとき、嬉しさの合計の最大値を答える N ≤ 100
+- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 各面に 1〜6 の数が書かれた 6 面のサイコロが 3 個ある（同じ数の面があってもよい） 3 個を振って 4, 5, 6 が 1 つずつ出る確率を答える
+- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある） 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
+- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 長さ N の数列 A から、ちょうど K 個を消す 残った要素の（最大値）−（最小値）の最小値を答える N ≤ 2×10^5、A_i ≤ 10^9
+- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸（.）と海（#）のグリッドで、外周はすべて海 L・R・U・D の移動手順 T をたどった経路がすべて陸だったとき、今いるマスとしてあり得るものの個数を答える H, W, N ≤ 
+- [鉄則本 A02 - Linear Search](problems/tessoku-book/tessoku_book_b.cpp)〔?〕 N 個の整数 A の中に整数 X があるかを判定し、Yes か No を出力する N ≤ 100、値は 100 以下
+- [鉄則本 A05 - Three Cards](problems/tessoku-book/tessoku_book_e.cpp)〔?〕 赤・青・白の 3 枚のカードにそれぞれ 1 以上 N 以下の整数を書く 合計がちょうど K になる書き方の数を答える N ≤ 3000、K ≤ 9000
+- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円・B 円・C 円の硬貨でちょうど N 円を払うとき、使う枚数の最小値を答える A, B, C, N ≤ 10^9。9999 枚以下で払えることが保証されている
 
 **シミュレーション**（4）
 
-- [ABC478 A - Grapes](problems/abc478/abc478_a.cpp)〔灰 18〕 1 粒ずつ順番に配り、最後の人の次は最初の人に戻す i 粒目は (i mod N) 番目の人がもらう
-- [ABC483 B - Flip Card Stack](problems/abc483/abc483_b.cpp)〔灰 75〕 上から K 枚を reverse してから符号を反転する（裏向きをマイナスで表す）
-- [ABC368 C - Triple Attack](problems/abc368/abc368_c.cpp)〔灰 368〕 連続する 3 回の攻撃では T のうち 1 つが 3 の倍数なので合計 5 減る 体力 / 5 回分をまとめて進め、残り 4 以下は 1 回ずつ動かす
-- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸のマスすべてを出発点として試し、手順どおりに動かして一度も海に入らないものを数える 外周は海なので、はみ出す前に必ず止まる
+- [ABC478 A - Grapes](problems/abc478/abc478_a.cpp)〔灰 18〕 M 粒のぶどうを、人 1, 2, …, N の順に 1 粒ずつ、なくなるまで繰り返し配る 各人がもらう粒数を答える N ≤ 100、M ≤ 10^4
+- [ABC483 B - Flip Card Stack](problems/abc483/abc483_b.cpp)〔灰 75〕 1〜N の番号のカードが表向きで上から順に積まれている 「上から K 枚をまとめて裏返す（順序が逆になり、表裏も反転）」を Q 回行った後の並びと表裏を答える N, Q ≤ 100
+- [ABC368 C - Triple Attack](problems/abc368/abc368_c.cpp)〔灰 368〕 体力 H_i の敵が N 人並んでいる。T を 1 増やして先頭の生きている敵を攻撃し、T が 3 の倍数なら 3、そうでなければ 1 減らす 全員の体力が 0 以下になったときの
+- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸（.）と海（#）のグリッドで、外周はすべて海 L・R・U・D の移動手順 T をたどった経路がすべて陸だったとき、今いるマスとしてあり得るものの個数を答える H, W, N ≤ 
 
 **文字列**（2）
 
-- [ABC486 A - Phonetic Alphabet](problems/abc486/abc486_a.cpp)〔灰 21〕 1 文字ずつ対応する単語に置き換える 2 つ目以降の単語の前にだけ空白を出す
-- [ABC479 B - Longest Rainy Streak](problems/abc479/abc479_b.cpp)〔灰 33〕 今の連続日数 cur と、ここまでの最大 best を持ちながら 1 日ずつ更新する 晴れたら cur を 0 に戻す
+- [ABC486 A - Phonetic Alphabet](problems/abc486/abc486_a.cpp)〔灰 21〕 A・B・C からなる長さ N の文字列 S の各文字を、Alpha・Bravo・Charlie に置き換えて空白区切りで出力する N ≤ 100
+- [ABC479 B - Longest Rainy Streak](problems/abc479/abc479_b.cpp)〔灰 33〕 N 日間の天気が S（晴れ）と R（雨）の文字列で与えられる 雨が連続した日数の最大値を答える（雨がなければ 0） N ≤ 100
 
 **ソート**（8）
 
-- [ABC323 B - Round-Robin Tournament](problems/abc323/abc323_b.cpp)〔灰 75〕 勝ち数を数え、番号の配列を比較関数で並べる 勝ち数が違えば多いほうが前、同じなら番号の小さいほうが前
-- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 出方 216 通りを全部数える 3 つの目を並べ替えて (4,5,6) と比べると、順番を気にせず判定できる
-- [ABC364 C - Minimum Glutton](problems/abc364/abc364_c.cpp)〔灰 189〕 甘さだけでやめさせるなら甘い順、しょっぱさだけならしょっぱい順が最善 それぞれで超える個数を求めて小さいほう
-- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 ボールを値の小さい順に 1 回だけ並べておく 取り出すのは 5 個以下なので、先頭から 6 個以内に残っているボールがある
-- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 黒の個数 k を全部試す 黒は大きい順に k 個、白は大きい順に k 個まで正のものだけ。k を増やすときは差だけ足す
-- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 最大と最小は並び順によらないので並べ替えてよい 残すのは並べた後の連続した N-K 個。K+1 通りの区間の幅の最小
-- [ABC308 C - Standings](problems/abc308/abc308_c.cpp)〔茶 605〕 成功率は double だと 19 桁目で区別できない A_x (A_y + B_y) と A_y (A_x + B_x) を long long で比べる（分
-- [典型90 014 - We Used to Sing a Song Together（★3）](problems/typical90/typical90_n.cpp)〔?〕 家も学校も小さい順に並べ、同じ順位どうしを組にする 数直線の区間ごとに通る人数の下限（左側の家の数と学校の数の差）をちょうど達成するので最小
+- [ABC323 B - Round-Robin Tournament](problems/abc323/abc323_b.cpp)〔灰 75〕 N 人の総当たり戦の結果が o / x の表で与えられる 勝ち数の多い順（同じなら番号の小さい順）に番号を出力する N ≤ 100
+- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 各面に 1〜6 の数が書かれた 6 面のサイコロが 3 個ある（同じ数の面があってもよい） 3 個を振って 4, 5, 6 が 1 つずつ出る確率を答える
+- [ABC364 C - Minimum Glutton](problems/abc364/abc364_c.cpp)〔灰 189〕 甘さ A_i・しょっぱさ B_i の料理 N 個を好きな順に食べる。甘さの合計が X を超えるか、しょっぱさの合計が Y を超えた時点でやめる 食べる個数の最小値を答える N ≤ 
+- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 整数 A_i が書かれた N 個のボールが袋にある。質問ごとに K 個（K ≤ 5）を取り出し、残ったボールの最小値を答えて戻す N ≤ 3×10^5、Q ≤ 2×10^5
+- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある） 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
+- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 長さ N の数列 A から、ちょうど K 個を消す 残った要素の（最大値）−（最小値）の最小値を答える N ≤ 2×10^5、A_i ≤ 10^9
+- [ABC308 C - Standings](problems/abc308/abc308_c.cpp)〔茶 605〕 N 人がコインを投げ、人 i は表 A_i 回・裏 B_i 回だった 成功率 A_i / (A_i + B_i) の高い順（同じなら番号の小さい順）に番号を出力する N ≤ 2×1
+- [典型90 014 - We Used to Sing a Song Together（★3）](problems/typical90/typical90_n.cpp)〔?〕 数直線上に N 人の家と N 校の学校がある。全員が別々の学校に通うように組を決める 家から学校までの距離の合計の最小値を答える N ≤ 10^5、位置 ≤ 10^9
 
 **配列**（2）
 
-- [ABC483 B - Flip Card Stack](problems/abc483/abc483_b.cpp)〔灰 75〕 上から K 枚を reverse してから符号を反転する（裏向きをマイナスで表す）
-- [鉄則本 A02 - Linear Search](problems/tessoku-book/tessoku_book_b.cpp)〔?〕 配列を前から順に見て、X と等しい要素が 1 つでもあるかを調べる
+- [ABC483 B - Flip Card Stack](problems/abc483/abc483_b.cpp)〔灰 75〕 1〜N の番号のカードが表向きで上から順に積まれている 「上から K 枚をまとめて裏返す（順序が逆になり、表裏も反転）」を Q 回行った後の並びと表裏を答える N, Q ≤ 100
+- [鉄則本 A02 - Linear Search](problems/tessoku-book/tessoku_book_b.cpp)〔?〕 N 個の整数 A の中に整数 X があるかを判定し、Yes か No を出力する N ≤ 100、値は 100 以下
 
 **2 次元配列**（3）
 
-- [ABC485 B - Faucets and Drains](problems/abc485/abc485_b.cpp)〔灰 74〕 行がすべて x なら蛇口、列がすべて x なら排水管が詰まっている 行ごと・列ごとに全部見て調べる
-- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸のマスすべてを出発点として試し、手順どおりに動かして一度も海に入らないものを数える 外周は海なので、はみ出す前に必ず止まる
-- [典型90 004 - Cross Sum（★2）](problems/typical90/typical90_d.cpp)〔?〕 行の合計と列の合計を先に作っておく 答えは 行の合計 + 列の合計 - 自分（2 回数えた分を引く）
+- [ABC485 B - Faucets and Drains](problems/abc485/abc485_b.cpp)〔灰 74〕 N 個の蛇口と M 個の排水管のうちちょうど 1 つが詰まっている 「蛇口 i から入れた水が排水管 j から出るか」を o / x の表で与えられるので、詰まっているものを特定す
+- [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸（.）と海（#）のグリッドで、外周はすべて海 L・R・U・D の移動手順 T をたどった経路がすべて陸だったとき、今いるマスとしてあり得るものの個数を答える H, W, N ≤ 
+- [典型90 004 - Cross Sum（★2）](problems/typical90/typical90_d.cpp)〔?〕 H × W のマス目の各マスについて、同じ行または同じ列にあるマス（自分を含む）の数の合計を答える H, W ≤ 2000
 
 **連続**（1）
 
-- [ABC479 B - Longest Rainy Streak](problems/abc479/abc479_b.cpp)〔灰 33〕 今の連続日数 cur と、ここまでの最大 best を持ちながら 1 日ずつ更新する 晴れたら cur を 0 に戻す
+- [ABC479 B - Longest Rainy Streak](problems/abc479/abc479_b.cpp)〔灰 33〕 N 日間の天気が S（晴れ）と R（雨）の文字列で与えられる 雨が連続した日数の最大値を答える（雨がなければ 0） N ≤ 100
 
 **区間**（1）
 
-- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 最大と最小は並び順によらないので並べ替えてよい 残すのは並べた後の連続した N-K 個。K+1 通りの区間の幅の最小
+- [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 長さ N の数列 A から、ちょうど K 個を消す 残った要素の（最大値）−（最小値）の最小値を答える N ≤ 2×10^5、A_i ≤ 10^9
 
 **確率**（1）
 
-- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 出方 216 通りを全部数える 3 つの目を並べ替えて (4,5,6) と比べると、順番を気にせず判定できる
+- [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 各面に 1〜6 の数が書かれた 6 面のサイコロが 3 個ある（同じ数の面があってもよい） 3 個を振って 4, 5, 6 が 1 つずつ出る確率を答える
 
 **貪欲**（3）
 
-- [ABC364 C - Minimum Glutton](problems/abc364/abc364_c.cpp)〔灰 189〕 甘さだけでやめさせるなら甘い順、しょっぱさだけならしょっぱい順が最善 それぞれで超える個数を求めて小さいほう
-- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 黒の個数 k を全部試す 黒は大きい順に k 個、白は大きい順に k 個まで正のものだけ。k を増やすときは差だけ足す
-- [典型90 014 - We Used to Sing a Song Together（★3）](problems/typical90/typical90_n.cpp)〔?〕 家も学校も小さい順に並べ、同じ順位どうしを組にする 数直線の区間ごとに通る人数の下限（左側の家の数と学校の数の差）をちょうど達成するので最小
+- [ABC364 C - Minimum Glutton](problems/abc364/abc364_c.cpp)〔灰 189〕 甘さ A_i・しょっぱさ B_i の料理 N 個を好きな順に食べる。甘さの合計が X を超えるか、しょっぱさの合計が Y を超えた時点でやめる 食べる個数の最小値を答える N ≤ 
+- [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある） 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
+- [典型90 014 - We Used to Sing a Song Together（★3）](problems/typical90/typical90_n.cpp)〔?〕 数直線上に N 人の家と N 校の学校がある。全員が別々の学校に通うように組を決める 家から学校までの距離の合計の最小値を答える N ≤ 10^5、位置 ≤ 10^9
 
 **計算量**（4）
 
-- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 ボールを値の小さい順に 1 回だけ並べておく 取り出すのは 5 個以下なので、先頭から 6 個以内に残っているボールがある
-- [鉄則本 A05 - Three Cards](problems/tessoku-book/tessoku_book_e.cpp)〔?〕 赤と白を決めると青は K - 赤 - 白 で 1 通りに決まる 3 重ループを 2 重ループにして O(N^2) にする
-- [典型90 004 - Cross Sum（★2）](problems/typical90/typical90_d.cpp)〔?〕 行の合計と列の合計を先に作っておく 答えは 行の合計 + 列の合計 - 自分（2 回数えた分を引く）
-- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円と B 円の枚数を決めると、残りを C 円で払えるかは割り切れるかで分かる 合計 9999 枚以下なので a + b <= 9999 の範囲だけ試す。残り
+- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 整数 A_i が書かれた N 個のボールが袋にある。質問ごとに K 個（K ≤ 5）を取り出し、残ったボールの最小値を答えて戻す N ≤ 3×10^5、Q ≤ 2×10^5
+- [鉄則本 A05 - Three Cards](problems/tessoku-book/tessoku_book_e.cpp)〔?〕 赤・青・白の 3 枚のカードにそれぞれ 1 以上 N 以下の整数を書く 合計がちょうど K になる書き方の数を答える N ≤ 3000、K ≤ 9000
+- [典型90 004 - Cross Sum（★2）](problems/typical90/typical90_d.cpp)〔?〕 H × W のマス目の各マスについて、同じ行または同じ列にあるマス（自分を含む）の数の合計を答える H, W ≤ 2000
+- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円・B 円・C 円の硬貨でちょうど N 円を払うとき、使う枚数の最小値を答える A, B, C, N ≤ 10^9。9999 枚以下で払えることが保証されている
 
 **入出力**（1）
 
-- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 ボールを値の小さい順に 1 回だけ並べておく 取り出すのは 5 個以下なので、先頭から 6 個以内に残っているボールがある
+- [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 整数 A_i が書かれた N 個のボールが袋にある。質問ごとに K 個（K ≤ 5）を取り出し、残ったボールの最小値を答えて戻す N ≤ 3×10^5、Q ≤ 2×10^5
 
 ### 数学
 
 **整数**（3）
 
-- [ABC368 C - Triple Attack](problems/abc368/abc368_c.cpp)〔灰 368〕 連続する 3 回の攻撃では T のうち 1 つが 3 の倍数なので合計 5 減る 体力 / 5 回分をまとめて進め、残り 4 以下は 1 回ずつ動かす
-- [ABC308 C - Standings](problems/abc308/abc308_c.cpp)〔茶 605〕 成功率は double だと 19 桁目で区別できない A_x (A_y + B_y) と A_y (A_x + B_x) を long long で比べる（分
-- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円と B 円の枚数を決めると、残りを C 円で払えるかは割り切れるかで分かる 合計 9999 枚以下なので a + b <= 9999 の範囲だけ試す。残り
+- [ABC368 C - Triple Attack](problems/abc368/abc368_c.cpp)〔灰 368〕 体力 H_i の敵が N 人並んでいる。T を 1 増やして先頭の生きている敵を攻撃し、T が 3 の倍数なら 3、そうでなければ 1 減らす 全員の体力が 0 以下になったときの
+- [ABC308 C - Standings](problems/abc308/abc308_c.cpp)〔茶 605〕 N 人がコインを投げ、人 i は表 A_i 回・裏 B_i 回だった 成功率 A_i / (A_i + B_i) の高い順（同じなら番号の小さい順）に番号を出力する N ≤ 2×1
+- [典型90 016 - Minimum Coins（★3）](problems/typical90/typical90_p.cpp)〔?〕 A 円・B 円・C 円の硬貨でちょうど N 円を払うとき、使う枚数の最小値を答える A, B, C, N ≤ 10^9。9999 枚以下で払えることが保証されている
 
 ## コンテストごと
 

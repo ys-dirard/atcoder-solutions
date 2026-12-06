@@ -85,6 +85,9 @@ kp open                    # 閲覧ページ（検索、色とタグで絞り込
 ```cpp
 // @problem https://atcoder.jp/contests/abc361/tasks/abc361_c
 // @title ABC361 C - Make Them Narrow
+// @summary 長さ N の数列 A から、ちょうど K 個を消す      （問題の概要を自分の言葉で。何行でも）
+// @summary 残った要素の（最大値）−（最小値）の最小値を答える
+// @summary N ≤ 2×10^5、A_i ≤ 10^9
 // @difficulty 342                         （空なら kp index --fetch-difficulty で AtCoder Problems から埋まる）
 // @tags ソート, 全探索, 区間                （tags.txt にあるタグ名を , 区切りで）
 // @idea 最大と最小は並び順によらないので並べ替えてよい   （何行でも）
@@ -94,6 +97,7 @@ kp open                    # 閲覧ページ（検索、色とタグで絞り込
 // @article https://...                     （解説記事があれば）
 ```
 
+- `@summary` は「何が与えられて、何を答えるか」と制約の大きさを、自分の言葉で書きます。問題文はリンクで読めるので、写さないでください（AtCoder の著作物です）。`@idea` は解き方の要点です
 - タグは `tags.txt` で管理します。別名を足しておくと、その言葉でも検索で見つかります
 - 使ったライブラリは `#include "..."` から自動で拾うので、書く必要はありません
 - `tests/`（サンプル）と `.build/` は git に入れません

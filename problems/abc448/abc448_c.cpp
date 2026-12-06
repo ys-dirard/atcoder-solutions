@@ -1,5 +1,7 @@
 // @problem https://atcoder.jp/contests/abc448/tasks/abc448_c
 // @title ABC448 C - Except and Min
+// @summary 整数 A_i が書かれた N 個のボールが袋にある。質問ごとに K 個（K ≤ 5）を取り出し、残ったボールの最小値を答えて戻す
+// @summary N ≤ 3×10^5、Q ≤ 2×10^5
 // @difficulty 262
 // @tags ソート, 計算量, 入出力
 // @idea ボールを値の小さい順に 1 回だけ並べておく

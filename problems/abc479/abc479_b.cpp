@@ -1,5 +1,8 @@
 // @problem https://atcoder.jp/contests/abc479/tasks/abc479_b
 // @title ABC479 B - Longest Rainy Streak
+// @summary N 日間の天気が S（晴れ）と R（雨）の文字列で与えられる
+// @summary 雨が連続した日数の最大値を答える（雨がなければ 0）
+// @summary N ≤ 100
 // @difficulty 33
 // @tags 文字列, 連続
 // @idea 今の連続日数 cur と、ここまでの最大 best を持ちながら 1 日ずつ更新する

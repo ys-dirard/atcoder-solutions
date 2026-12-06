@@ -1,5 +1,6 @@
 // @problem {problem_url}
 // @title {title}
+// @summary
 // @difficulty
 // @tags
 // @idea

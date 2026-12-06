@@ -456,8 +456,10 @@ def print_entry(e: dict) -> None:
     print(BOLD(f"{e['id']}  {e['title']}") + DIM(f"  [{color_name(diff)}{'' if diff is None else ' ' + str(diff)}]"))
     if e["tags"]:
         print("    " + YELLOW(" / ".join(e["tags"])))
+    for line in e.get("summary", []):
+        print("    " + DIM("概要 ") + line)
     for line in e["idea"]:
-        print("    " + line)
+        print("    " + DIM("要点 ") + line)
     print(DIM(f"    {e['path']}"))
 
 
