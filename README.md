@@ -37,6 +37,14 @@ AC Library は使いません（自分で実装する方針）。
 
 コンパイラは AtCoder のジャッジと同じ GCC を優先します（Homebrew の `g++-16` なども自動で見つけます）。GCC がない Mac などでは clang を使い、clang にない `bits/stdc++.h` はライブラリの `compat/` で補います。そのときは言語の版が C++20 になり、ごくまれに手元とジャッジで結果が違うことがあります。`kp doctor` でどちらを使っているかが分かります。
 
+## VS Code で開く
+
+解答集とライブラリを一緒に編集するときは、「ファイル > ファイルでワークスペースを開く」で `atcoder-solutions/kyopro.code-workspace` を開きます。片方だけなら、そのリポジトリのフォルダを開きます（親のフォルダを開くと、各リポジトリの `.vscode/` の設定が読まれず、`#include "util/..."` に赤線が出ます）。
+
+- エディターがライブラリの場所を知るための設定は、各リポジトリの `.vscode/c_cpp_properties.json` にあります（C/C++ 拡張機能 ms-vscode.cpptools が使う）。WSL・Linux は g++、Mac と Windows は `bits/stdc++.h` の代わりに `../kyopro-library/compat` を見ます
+- Windows では、WSL 拡張機能（ms-vscode-remote.remote-wsl）で開くのがおすすめです。コマンドパレットの「WSL: Connect to WSL」でつないでから、`/mnt/c/Users/…/atcoder-solutions/kyopro.code-workspace` を開きます。こうすると、エディターは WSL の g++ でコードを解析し、ターミナルやタスク（`./kp test` など）も WSL で動きます
+- Windows のまま開くと、エディターは Windows 側のコンパイラで解析し、ターミナルも PowerShell になるので `./kp` は動きません
+
 ## clip.exe が動かないとき（WSL）
 
 `/etc/wsl.conf` で `systemd=true` にしていると、WSL から Windows のプログラム（`clip.exe`、`explorer.exe` など）を起動する設定が systemd に消されることがあります（`kp copy` で `Exec format error` が出る）。WSL のターミナルで次を 1 回だけ実行すると直ります。
@@ -46,7 +54,7 @@ echo ':WSLInterop:M::MZ::/init:PF' | sudo tee /usr/lib/binfmt.d/WSLInterop.conf
 sudo systemctl restart systemd-binfmt
 ```
 
-直すまでの間も、`kp copy` は端末の機能（OSC 52）でコピーを試みます（Windows Terminal なら貼り付けられます）。それもできないときは、`.build/bundled/` に書き出したファイルを開いてコピーしてください。
+直すまでの間も、`kp copy` は端末の機能（OSC 52）でコピーを試みます（Windows Terminal なら貼り付けられます）。それもできないときは、`bundled/` に書き出したファイルを開いてコピーしてください。
 
 ## コンテスト中の流れ
 
