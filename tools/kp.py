@@ -73,7 +73,16 @@ def find_cxx() -> str:
     """GCC を探す。Mac の g++ は clang で bits/stdc++.h が使えないので、g++-15 などを優先する。"""
     if os.environ.get("KP_CXX"):
         return os.environ["KP_CXX"]
-    for c in ["g++-15", "g++-14", "g++-13", "g++-12", "g++"]:
+    # PATH にある g++-数字（Homebrew の g++-16 など）を新しい順に試し、最後に g++ を試す
+    versioned = set()
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        try:
+            for name in os.listdir(d or "."):
+                if re.fullmatch(r"g\+\+-\d+", name):
+                    versioned.add(name)
+        except OSError:
+            pass
+    for c in sorted(versioned, key=lambda n: -int(n.split("-")[1])) + ["g++"]:
         path = shutil.which(c)
         if not path:
             continue
