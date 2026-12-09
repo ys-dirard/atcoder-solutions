@@ -238,6 +238,29 @@ def resolve_file(arg: str | None) -> Path:
     return p
 
 
+def open_in_editor(path: Path) -> None:
+    """作ったファイルを VS Code で開く（開けなくても困らないので、失敗は黙って無視する）。
+
+    WSL のターミナルで、VS Code に WSL 接続していない（Windows のウインドウで開いている）ときは、
+    code を呼ぶと WSL 接続の新しいウインドウが立ち上がってしまう。そのときは開かずに、
+    Ctrl+クリックで同じウインドウに開けるパスを表示するだけにする。
+    WSL 接続のウインドウのターミナルには VSCODE_IPC_HOOK_CLI が入っていて、code は同じウインドウで開く。
+    """
+    try:
+        shown = os.path.relpath(path)
+    except ValueError:
+        shown = str(path)
+    if is_wsl() and not os.environ.get("VSCODE_IPC_HOOK_CLI"):
+        print(DIM(f"開くときは Ctrl+クリック: {shown}"))
+        return
+    if not shutil.which("code"):
+        return
+    try:
+        subprocess.run(["code", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 # ───────── kp new ─────────
 def cmd_new(args) -> None:
     targets: list[tuple[str, str]] = []
@@ -282,11 +305,8 @@ def cmd_new(args) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(template.replace("{problem_url}", url).replace("{title}", title).replace("{date}", today), encoding="utf-8")
         print(GREEN(f"作成 {path.relative_to(ROOT)}") + f"  {title}  サンプル {len(samples)} 個")
-    if len(targets) == 1 and shutil.which("code"):
-        try:  # VS Code で開く（開けなくても困らないので、失敗は黙って無視する）
-            subprocess.run(["code", str(solution_path(targets[0][1]))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+    if len(targets) == 1:
+        open_in_editor(solution_path(targets[0][1]))
 
 
 # ───────── kp sandbox ─────────
@@ -322,11 +342,7 @@ def cmd_sandbox(args) -> None:
         SANDBOX.mkdir(exist_ok=True)
         src.write_text((ROOT / "templates" / "sandbox.cpp").read_text(encoding="utf-8"), encoding="utf-8")
         print(GREEN("空に戻しました sandbox/main.cpp" if args.reset else "作成 sandbox/main.cpp"))
-    if shutil.which("code"):
-        try:  # VS Code で開く（開けなくても困らないので、失敗は黙って無視する）
-            subprocess.run(["code", str(src)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+    open_in_editor(src)
 
 
 # ───────── コンパイルとテスト ─────────
