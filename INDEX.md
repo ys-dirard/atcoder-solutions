@@ -14,7 +14,7 @@
 - [ABC425 B - Find Permutation 2](problems/abc425/abc425_b.cpp)〔灰 82〕 -1 か 1〜N の整数からなる長さ N の列 A A_i ≠ -1 の場所で P_i = A_i となる 1〜N の順列 P があれば 1 つ出力、なければ No N ≤ 10
 - [ABC478 B - Topping](problems/abc478/abc478_b.cpp)〔灰 90〕 価格 i・嬉しさ W_i のトッピングが N 種類ある 価格の合計が V 以下になるよう相異なる 3 種類を選ぶとき、嬉しさの合計の最大値を答える N ≤ 100
 - [ABC456 B - 456](problems/abc456/abc456_b.cpp)〔灰 96〕 各面に 1〜6 の数が書かれた 6 面のサイコロが 3 個ある（同じ数の面があってもよい） 3 個を振って 4, 5, 6 が 1 つずつ出る確率を答える
-- [ABC479 C - Bento Packing](problems/abc479/abc479_c.cpp)〔灰 276〕 N 個のおかず（おいしさ A_i、体積 B_i）から、体積の和が W 以下になるように選ぶ おいしさの和の最大値を答える（何も選ばなくてよい） N ≤ 20、W, A_i, B_i
+- [ABC479 C - Bento Packing](problems/abc479/abc479_c.cpp)（[ライブラリ版（util/bits.hpp）](problems/abc479/abc479_c.lib.cpp)）〔灰 276〕 N 個のおかず（おいしさ A_i、体積 B_i）から、体積の和が W 以下になるように選ぶ おいしさの和の最大値を答える（何も選ばなくてよい） N ≤ 20、W, A_i, B_i
 - [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある） 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
 - [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 長さ N の数列 A から、ちょうど K 個を消す 残った要素の（最大値）−（最小値）の最小値を答える N ≤ 2×10^5、A_i ≤ 10^9
 - [ABC341 C - Takahashi Gets Lost](problems/abc341/abc341_c.cpp)〔茶 406〕 陸（.）と海（#）のグリッドで、外周はすべて海 L・R・U・D の移動手順 T をたどった経路がすべて陸だったとき、今いるマスとしてあり得るものの個数を答える H, W, N ≤ 
@@ -38,7 +38,7 @@
 - [ABC433 C - 1122 Substring 2](problems/abc433/abc433_c.cpp)〔灰 259〕 数字の文字列 S の部分文字列で、前半が d の並び・後半が d+1 の並び（同じ長さ）のものの数（場所が違えば別） |S| ≤ 10^6
 - [ABC302 C - Almost Equal](problems/abc302/abc302_c.cpp)〔茶 469〕 長さ M の相異なる文字列 N 個を並べ替え、隣どうしがちょうど 1 文字違うようにできるか N ≤ 8、M ≤ 5
 - [ABC363 C - Avoid K Palindrome 2](problems/abc363/abc363_c.cpp)〔茶 602〕 長さ N の文字列 S を並べ替えた文字列（同じものは 1 回）のうち、長さ K の回文を含まないものの数 K ≤ N ≤ 10
-- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
+- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)（[ライブラリ版（util/bits.hpp、) の位置を N/2 個だけ選ぶ）](problems/typical90/typical90_b.lib.cpp)）〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
 
 **ソート**（9）
 
@@ -48,7 +48,7 @@
 - [ABC448 C - Except and Min](problems/abc448/abc448_c.cpp)〔灰 262〕 整数 A_i が書かれた N 個のボールが袋にある。質問ごとに K 個（K ≤ 5）を取り出し、残ったボールの最小値を答えて戻す N ≤ 3×10^5、Q ≤ 2×10^5
 - [ABC396 C - Buy Balls](problems/abc396/abc396_c.cpp)〔灰 291〕 価値 B_i の黒いボールが N 個、価値 W_j の白いボールが M 個ある（負もある） 黒の個数 ≥ 白の個数になるように選ぶとき、価値の合計の最大値を答える（0 個でもよい）
 - [ABC361 C - Make Them Narrow](problems/abc361/abc361_c.cpp)〔灰 342〕 長さ N の数列 A から、ちょうど K 個を消す 残った要素の（最大値）−（最小値）の最小値を答える N ≤ 2×10^5、A_i ≤ 10^9
-- [ABC321 C - 321-like Searcher](problems/abc321/abc321_c.cpp)〔茶 591〕 各けたが上から狭義単調減少の正の整数のうち、K 番目に小さいものを答える K 番目は存在する
+- [ABC321 C - 321-like Searcher](problems/abc321/abc321_c.cpp)（[ライブラリ版（util/bits.hpp）](problems/abc321/abc321_c.lib.cpp)）〔茶 591〕 各けたが上から狭義単調減少の正の整数のうち、K 番目に小さいものを答える K 番目は存在する
 - [ABC308 C - Standings](problems/abc308/abc308_c.cpp)〔茶 605〕 N 人がコインを投げ、人 i は表 A_i 回・裏 B_i 回だった 成功率 A_i / (A_i + B_i) の高い順（同じなら番号の小さい順）に番号を出力する N ≤ 2×1
 - [典型90 014 - We Used to Sing a Song Together（★3）](problems/typical90/typical90_n.cpp)〔?〕 数直線上に N 人の家と N 校の学校がある。全員が別々の学校に通うように組を決める 家から学校までの距離の合計の最小値を答える N ≤ 10^5、位置 ≤ 10^9
 
@@ -77,7 +77,7 @@
 
 - [ABC367 C - Enumerate Sequences](problems/abc367/abc367_c.cpp)〔灰 234〕 i 番目が 1〜R_i で、総和が K の倍数の長さ N の数列を辞書順にすべて出力 N ≤ 8、K ≤ 10、R_i ≤ 5
 - [ABC473 D - Coefficient Stair](problems/abc473/abc473_d.cpp)〔緑 838〕 Σ i×A_i = K を満たす長さ N の非負整数列 A を辞書順にすべて出力 N ≤ 10、K ≤ 2×10^5、答えは 3×10^5 個以下
-- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
+- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)（[ライブラリ版（util/bits.hpp、) の位置を N/2 個だけ選ぶ）](problems/typical90/typical90_b.lib.cpp)）〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
 
 **区間**（2）
 
@@ -109,10 +109,10 @@
 
 **bit 全探索**（4）
 
-- [ABC479 C - Bento Packing](problems/abc479/abc479_c.cpp)〔灰 276〕 N 個のおかず（おいしさ A_i、体積 B_i）から、体積の和が W 以下になるように選ぶ おいしさの和の最大値を答える（何も選ばなくてよい） N ≤ 20、W, A_i, B_i
-- [ABC321 C - 321-like Searcher](problems/abc321/abc321_c.cpp)〔茶 591〕 各けたが上から狭義単調減少の正の整数のうち、K 番目に小さいものを答える K 番目は存在する
+- [ABC479 C - Bento Packing](problems/abc479/abc479_c.cpp)（[ライブラリ版（util/bits.hpp）](problems/abc479/abc479_c.lib.cpp)）〔灰 276〕 N 個のおかず（おいしさ A_i、体積 B_i）から、体積の和が W 以下になるように選ぶ おいしさの和の最大値を答える（何も選ばなくてよい） N ≤ 20、W, A_i, B_i
+- [ABC321 C - 321-like Searcher](problems/abc321/abc321_c.cpp)（[ライブラリ版（util/bits.hpp）](problems/abc321/abc321_c.lib.cpp)）〔茶 591〕 各けたが上から狭義単調減少の正の整数のうち、K 番目に小さいものを答える K 番目は存在する
 - [鉄則本 A04 - Binary Representation 1](problems/tessoku-book/tessoku_book_d.cpp)〔?〕 1 ≤ N ≤ 1000 を 2 進数で書き、10 けたになるよう左を 0 で埋めて出力
-- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
+- [典型90 002 - Encyclopedia of Parentheses（★3）](problems/typical90/typical90_b.cpp)（[ライブラリ版（util/bits.hpp、) の位置を N/2 個だけ選ぶ）](problems/typical90/typical90_b.lib.cpp)）〔?〕 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前） N ≤ 20
 
 **順列全探索**（5）
 

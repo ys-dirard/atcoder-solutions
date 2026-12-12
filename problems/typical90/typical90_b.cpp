@@ -1,5 +1,6 @@
 // @problem https://atcoder.jp/contests/typical90/tasks/typical90_b
 // @title 典型90 002 - Encyclopedia of Parentheses（★3）
+// @variant ライブラリなし
 // @summary 長さ N の正しいカッコ列をすべて辞書順に出力（( が ) より前）
 // @summary N ≤ 20
 // @difficulty

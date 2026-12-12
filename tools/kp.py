@@ -222,8 +222,9 @@ def latest_solution() -> Path:
 
 
 def tests_dir(src: Path) -> Path:
-    """サンプルの置き場所。problems/ の解答は tests/<問題ID>/、sandbox/ のファイルは tests/sandbox/"""
-    return TESTS / "sandbox" if inside(src, SANDBOX) else TESTS / src.stem
+    """サンプルの置き場所。problems/ の解答は tests/<問題ID>/、sandbox/ のファイルは tests/sandbox/。
+    別解 <問題ID>.<名前>.cpp も、同じ問題の tests/<問題ID>/ を使う"""
+    return TESTS / "sandbox" if inside(src, SANDBOX) else TESTS / src.stem.split(".")[0]
 
 
 def resolve_file(arg: str | None) -> Path:
@@ -609,7 +610,9 @@ def print_entry(e: dict) -> None:
         print("    " + DIM("概要 ") + line)
     for line in e["idea"]:
         print("    " + DIM("要点 ") + line)
-    print(DIM(f"    {e['path']}"))
+    print(DIM(f"    {e['path']}") + (DIM(f"（{e['variant']}）") if e.get("variants") and e.get("variant") else ""))
+    for v in e.get("variants", []):  # 同じ問題の別解（<問題ID>.<名前>.cpp）
+        print(DIM(f"    {v['path']}（{v['variant'] or '別解'}）"))
 
 
 def cmd_find(args) -> None:

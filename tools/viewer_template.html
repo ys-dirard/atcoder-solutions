@@ -249,9 +249,10 @@ function score(e, tokens) {
     for (const tag of e.tags) s = Math.max(s, tagScore(t, tag));
     if (norm(e.title).includes(t)) s = Math.max(s, 5);
     if ((e.summary || []).some((x) => norm(x).includes(t))) s = Math.max(s, 4);
-    if (e.idea.some((x) => norm(x).includes(t))) s = Math.max(s, 4);
+    const vs = e.variants || [];
+    if (e.idea.concat(...vs.map((v) => v.idea)).some((x) => norm(x).includes(t))) s = Math.max(s, 4);
     if (e.libs.some((x) => norm(x).includes(t))) s = Math.max(s, 4);
-    if (state.code && norm(e.code).includes(t)) s = Math.max(s, 1);
+    if (state.code && [e.code, ...vs.map((v) => v.code)].some((c) => norm(c).includes(t))) s = Math.max(s, 1);
     if (!s) return 0;
     total += s;
   }
@@ -372,7 +373,8 @@ function renderActive(n) {
   if (c) c.onclick = () => { state.q = ""; $("#q").value = ""; state.colors.clear(); state.authors.clear(); state.tags.clear(); update(); };
 }
 function card(e) {
-  const tags = e.tags.map((t) => `<span class="tg">${highlight(t)}</span>`).join("") + (e.author === "ai-assisted" ? `<span class="tg ai">AI と一緒</span>` : "");
+  const tags = e.tags.map((t) => `<span class="tg">${highlight(t)}</span>`).join("") + (e.author === "ai-assisted" ? `<span class="tg ai">AI と一緒</span>` : "")
+    + ((e.variants || []).length ? `<span class="tg">解き方 ${e.variants.length + 1} 通り</span>` : "");
   return `<button class="card${state.sel === e.id ? " sel" : ""}" data-id="${esc(e.id)}">
     <div class="t">${dot(e.difficulty)}<span>${highlight(e.title)}</span></div>
     ${(e.summary || []).length ? `<div class="summary">${highlight(e.summary.join("。"))}</div>` : ""}
@@ -396,6 +398,8 @@ function renderDetail(open) {
   if (!e) { box.innerHTML = `<div class="empty">左の一覧から問題を選んでください。</div>`; box.classList.remove("open"); return; }
   const d = e.difficulty;
   const sims = similar(e);
+  // 解き方が複数ある問題（<問題ID>.<名前>.cpp）は、本体の後ろに別解のコードを並べる
+  const sols = [e, ...(e.variants || [])];
   box.innerHTML = `
     <button class="btn back" id="back">← 一覧に戻る</button>
     <h2>${dot(d)}${esc(e.title)}</h2>
@@ -412,15 +416,21 @@ function renderDetail(open) {
     ${e.idea.length ? `<div class="section"><h3>要点</h3><ul class="idea-list">${e.idea.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${e.libs.length ? `<div class="section"><h3>使ったライブラリ</h3>${e.libs.map((l) => `<button class="chip" data-lib="${esc(l)}">${esc(l)}</button>`).join(" ")}</div>` : ""}
     ${sims.length ? `<div class="section"><h3>似た問題（タグが近い順）</h3><div class="sim">${sims.map(([s, x]) => `<button data-id="${esc(x.id)}">${dot(x.difficulty)}<span>${esc(x.title)}</span><span class="score">${s.toFixed(2)}</span></button>`).join("")}</div></div>` : ""}
-    <div class="section"><h3>コード</h3><pre class="code">${hl(e.code.replace(/\n$/, ""))}</pre></div>
-    ${e.bundled ? `<details class="section bundled" id="bundled"><summary>展開済みのコード（提出したもの。ライブラリを埋め込んだ版、検索の対象外）</summary>
-      <div class="btns"><button class="btn" id="copybundled">展開済みのコードをコピー</button><a class="btn" href="${esc(e.bundled_github)}" target="_blank" rel="noopener">GitHub</a></div>
-      <pre class="code" id="bundledcode"></pre></details>` : ""}`;
-  const bd = box.querySelector("#bundled");
-  if (bd) {
-    bd.addEventListener("toggle", () => { const pre = box.querySelector("#bundledcode"); if (bd.open && !pre.dataset.done) { pre.innerHTML = hl(e.bundled.replace(/\n$/, "")); pre.dataset.done = "1"; } });
-    box.querySelector("#copybundled").onclick = () => copy(e.bundled, "展開済みのコードをコピーしました");
-  }
+    ${sols.map((s, i) => `
+    <div class="section"><h3>${sols.length > 1 ? `コード ${i + 1}：${esc(s.variant || (i ? "別解" : "解答"))}` : "コード"}</h3>
+      ${i > 0 && s.idea.length ? `<ul class="idea-list">${s.idea.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${sols.length > 1 ? `<div class="btns"><button class="btn" data-copysol="${i}">このコードをコピー</button><a class="btn" href="${esc(s.github)}" target="_blank" rel="noopener">GitHub</a>${i > 0 && s.author === "ai-assisted" ? `<button class="btn" data-copysolurl="${i}">URL をコメントとしてコピー</button>` : ""}</div>` : ""}
+      <pre class="code">${hl(s.code.replace(/\n$/, ""))}</pre></div>
+    ${s.bundled ? `<details class="section bundled" data-bundled="${i}"><summary>展開済みのコード${sols.length > 1 ? `（コード ${i + 1}）` : ""}（提出したもの。ライブラリを埋め込んだ版、検索の対象外）</summary>
+      <div class="btns"><button class="btn" data-copybundled="${i}">展開済みのコードをコピー</button><a class="btn" href="${esc(s.bundled_github)}" target="_blank" rel="noopener">GitHub</a></div>
+      <pre class="code"></pre></details>` : ""}`).join("")}`;
+  box.querySelectorAll("[data-bundled]").forEach((bd) => {
+    const s = sols[+bd.dataset.bundled];
+    bd.addEventListener("toggle", () => { const pre = bd.querySelector("pre"); if (bd.open && !pre.dataset.done) { pre.innerHTML = hl(s.bundled.replace(/\n$/, "")); pre.dataset.done = "1"; } });
+    bd.querySelector("[data-copybundled]").onclick = () => copy(s.bundled, "展開済みのコードをコピーしました");
+  });
+  box.querySelectorAll("[data-copysol]").forEach((b) => b.onclick = () => copy(sols[+b.dataset.copysol].code, "コードをコピーしました"));
+  box.querySelectorAll("[data-copysolurl]").forEach((b) => b.onclick = () => copy(`// 参考: ${sols[+b.dataset.copysolurl].github}\n`, "URL のコメントをコピーしました"));
   box.querySelector("#back").onclick = () => box.classList.remove("open");
   box.querySelector("#copycode").onclick = () => copy(e.code, "コードをコピーしました");
   const cu = box.querySelector("#copyurl");

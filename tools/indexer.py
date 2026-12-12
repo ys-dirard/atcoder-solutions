@@ -76,7 +76,8 @@ def parse_solution(path: Path) -> dict:
         if line.strip():
             in_header = False
         code_lines.append(line)
-    task_id = path.stem
+    # 別解は <問題ID>.<名前>.cpp（例: abc479_c.lib.cpp）。問題 ID は最初の . より前
+    task_id = path.stem.split(".")[0]
     contest = path.parent.name
     m = re.search(r"/contests/([^/]+)/tasks/([a-z0-9_]+)", meta.get("problem", ""))
     if m:
@@ -108,7 +109,36 @@ def parse_solution(path: Path) -> dict:
         # 提出用に展開したもの。閲覧ページでは折りたたんで出すだけで、検索には使わない
         "bundled": bpath.read_text(encoding="utf-8") if bpath.exists() else "",
         "bundled_github": f"{CONFIG['solutions_url']}/blob/main/{brel}" if bpath.exists() else "",
+        # 同じ問題の解き方が複数あるときの名前（@variant。例: ライブラリなし、ライブラリ版）
+        "variant": meta.get("variant", ""),
+        "is_variant": "." in path.stem,
     }
+
+
+VARIANT_KEYS = ("variant", "path", "github", "code", "bundled", "bundled_github", "idea", "libs", "author", "date")
+
+
+def group_variants(parsed: list) -> list:
+    """同じ問題 ID の解答をまとめる。<問題ID>.cpp を本体にし、<問題ID>.<名前>.cpp は variants に入れる。
+
+    問題の数・難易度・タグの集計は本体 1 つで数える。タグと使ったライブラリは別解の分も足す
+    （ライブラリの「使っている解答」やグラフに別解も出るように）。
+    """
+    groups: dict = {}
+    for s in parsed:
+        groups.setdefault(s["id"], []).append(s)
+    out = []
+    for sols in groups.values():
+        sols.sort(key=lambda s: (s["is_variant"], s["path"]))
+        main = dict(sols[0])
+        main["variants"] = []
+        for v in sols[1:]:
+            main["variants"].append({k: v[k] for k in VARIANT_KEYS})
+            main["libs"] = main["libs"] + [x for x in v["libs"] if x not in main["libs"]]
+            main["tags"] = main["tags"] + [x for x in v["tags"] if x not in main["tags"]]
+        main.pop("is_variant", None)
+        out.append(main)
+    return out
 
 
 def load_library() -> list:
@@ -191,11 +221,12 @@ def search(index: dict, query: str, include_code: bool = False) -> list:
                 s = max(s, 5)
             if any(t in norm(x) for x in e["summary"]):
                 s = max(s, 4)
-            if any(t in norm(x) for x in e["idea"]):
+            ideas = e["idea"] + [x for v in e.get("variants", []) for x in v["idea"]]
+            if any(t in norm(x) for x in ideas):
                 s = max(s, 4)
             if any(t in norm(x) for x in e["libs"]):
                 s = max(s, 4)
-            if include_code and t in norm(e["code"]):
+            if include_code and any(t in norm(c) for c in [e["code"]] + [v["code"] for v in e.get("variants", [])]):
                 s = max(s, 1)
             if s == 0:
                 break
@@ -249,7 +280,8 @@ def write_markdown(index: dict) -> None:
             lines.append("")
             for p in ps:
                 d = "" if p["difficulty"] is None else f" {p['difficulty']}"
-                lines.append(f"- [{p['title']}]({p['path']})〔{color_of(p['difficulty'])}{d}〕 {' '.join(p['summary'] or p['idea'])[:90]}")
+                alt = "".join(f"（[{v['variant'] or '別解'}]({v['path']})）" for v in p.get("variants", []))
+                lines.append(f"- [{p['title']}]({p['path']}){alt}〔{color_of(p['difficulty'])}{d}〕 {' '.join(p['summary'] or p['idea'])[:90]}")
             lines.append("")
     lines += ["## コンテストごと", ""]
     for contest in sorted({p["contest"] for p in probs}):
@@ -268,7 +300,7 @@ def write_viewer(index: dict) -> None:
 
 def build(fetch_difficulty: bool = False, quiet: bool = False) -> dict:
     tags = load_tags()
-    problems = [parse_solution(p) for p in sorted((ROOT / "problems").rglob("*.cpp"))]
+    problems = group_variants([parse_solution(p) for p in sorted((ROOT / "problems").rglob("*.cpp"))])
     if fetch_difficulty:
         n = fetch_difficulties(problems)
         if not quiet:

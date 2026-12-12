@@ -1,5 +1,6 @@
 // @problem https://atcoder.jp/contests/abc321/tasks/abc321_c
 // @title ABC321 C - 321-like Searcher
+// @variant ライブラリなし
 // @summary 各けたが上から狭義単調減少の正の整数のうち、K 番目に小さいものを答える
 // @summary K 番目は存在する
 // @difficulty 591

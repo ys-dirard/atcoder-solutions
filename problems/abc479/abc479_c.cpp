@@ -1,5 +1,6 @@
 // @problem https://atcoder.jp/contests/abc479/tasks/abc479_c
 // @title ABC479 C - Bento Packing
+// @variant ライブラリなし
 // @summary N 個のおかず（おいしさ A_i、体積 B_i）から、体積の和が W 以下になるように選ぶ
 // @summary おいしさの和の最大値を答える（何も選ばなくてよい）
 // @summary N ≤ 20、W, A_i, B_i ≤ 10^9
